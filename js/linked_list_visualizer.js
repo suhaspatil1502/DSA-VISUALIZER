@@ -393,3 +393,4 @@ class LinkedListVisualizer {
 }
 
 window.linkedListVisualizer = new LinkedListVisualizer();
+

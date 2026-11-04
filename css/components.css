@@ -125,6 +125,45 @@
   color: var(--accent-purple);
 }
 
+.publish-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: var(--canvas-bg);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  transition: all var(--transition-fast);
+  border: 1px solid rgba(123, 97, 255, 0.4);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.publish-pill-btn:hover {
+  background: var(--accent-purple);
+  box-shadow: 0 0 16px var(--accent-purple);
+  transform: translateY(-1px);
+}
+
+.big-o-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(123, 97, 255, 0.1);
+  border: 1px solid rgba(123, 97, 255, 0.25);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-purple-light);
+}
+
+.big-o-badge strong {
+  color: #fff;
+}
+
 /* ==========================================================================
    2. HERO HEADER SECTION
    ========================================================================== */
@@ -804,3 +843,4 @@
   line-height: 1.6;
   overflow-x: auto;
 }
+

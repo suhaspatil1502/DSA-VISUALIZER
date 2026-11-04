@@ -317,3 +317,4 @@ class InfixPostfixVisualizer {
 }
 
 window.infixPostfix = new InfixPostfixVisualizer();
+

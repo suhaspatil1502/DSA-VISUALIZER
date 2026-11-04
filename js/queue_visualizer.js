@@ -212,3 +212,4 @@ class QueueVisualizer {
 }
 
 window.queueVisualizer = new QueueVisualizer();
+

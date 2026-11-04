@@ -1,0 +1,25 @@
+{
+  "name": "premium-dsa-visualizer",
+  "version": "1.0.0",
+  "description": "High-fidelity interactive Data Structures & Algorithms visualizer with modern creative agency UI/UX.",
+  "main": "execution/serve.js",
+  "scripts": {
+    "start": "node execution/serve.js",
+    "test": "node execution/test_algorithms.js && node execution/verify_assets.js",
+    "deploy": "node execution/publish.js",
+    "publish:surge": "npx surge . dsa-interactive-visualizer.surge.sh"
+  },
+  "keywords": [
+    "dsa",
+    "visualizer",
+    "stack",
+    "queue",
+    "linked-list",
+    "tower-of-hanoi",
+    "infix-postfix",
+    "algorithms",
+    "uiux"
+  ],
+  "author": "Antigravity Pair Programmer",
+  "license": "MIT"
+}

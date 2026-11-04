@@ -183,3 +183,4 @@ class TowerOfHanoiVisualizer {
 }
 
 window.towerOfHanoi = new TowerOfHanoiVisualizer();
+

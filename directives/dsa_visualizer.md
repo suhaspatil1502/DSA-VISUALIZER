@@ -36,3 +36,4 @@ Build and maintain an interactive, production-grade Data Structures and Algorith
 - [ ] Linked list SVG arrows accurately connect dynamic node positions upon resize and mutation.
 - [ ] Speed slider adjusts animation timing dynamically.
 - [ ] Sound effects mute/unmute cleanly without audio errors.
+

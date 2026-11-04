@@ -175,3 +175,4 @@ class StackCoreVisualizer {
 }
 
 window.stackCore = new StackCoreVisualizer();
+

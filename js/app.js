@@ -77,6 +77,27 @@ class AppController {
       });
     }
 
+    // Publish Modal Toggle
+    const publishBtn = document.getElementById('publish-modal-btn');
+    const publishModal = document.getElementById('publish-modal');
+    const publishClose = document.getElementById('publish-modal-close');
+
+    if (publishBtn && publishModal) {
+      publishBtn.addEventListener('click', () => {
+        window.soundEngine.click();
+        publishModal.classList.add('open');
+      });
+    }
+
+    if (publishClose && publishModal) {
+      publishClose.addEventListener('click', () => {
+        publishModal.classList.remove('open');
+      });
+      publishModal.addEventListener('click', (e) => {
+        if (e.target === publishModal) publishModal.classList.remove('open');
+      });
+    }
+
     // Code Language Tabs
     document.querySelectorAll('[data-lang]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -218,3 +239,4 @@ window.app = new AppController();
 document.addEventListener('DOMContentLoaded', () => {
   window.app.init();
 });
+

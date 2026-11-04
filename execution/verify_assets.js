@@ -30,3 +30,4 @@ if (missing === 0) {
   console.error(`\n❌ Failed: ${missing} asset(s) missing.`);
   process.exit(1);
 }
+

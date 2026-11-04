@@ -292,3 +292,4 @@ class PostfixEvalVisualizer {
 }
 
 window.postfixEval = new PostfixEvalVisualizer();
+

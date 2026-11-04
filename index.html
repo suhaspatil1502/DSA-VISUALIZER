@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium DSA Visualizer & Simulator</title>
+
+  <!-- Google Fonts: Syne, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/visualizer.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+
+  <!-- Floating Pill Navbar -->
+  <div class="navbar-wrapper">
+    <nav class="navbar-pill">
+      <!-- Agency Brand Badge -->
+      <div class="brand-badge">
+        <span class="brand-badge-dot"></span>
+        <span>DSA • CORE / LABS</span>
+      </div>
+
+      <!-- Main Module Tabs -->
+      <div class="nav-tabs">
+        <button class="nav-tab-btn active" data-module="stack">
+          <span class="tab-num">01</span>
+          <span>The Stack (LIFO)</span>
+        </button>
+        <button class="nav-tab-btn" data-module="queue">
+          <span class="tab-num">02</span>
+          <span>The Queue (FIFO)</span>
+        </button>
+        <button class="nav-tab-btn" data-module="linkedlist">
+          <span class="tab-num">03</span>
+          <span>Linked List</span>
+        </button>
+      </div>
+
+      <!-- Nav Actions -->
+      <div class="nav-actions">
+        <!-- Speed Control -->
+        <div class="speed-selector" title="Animation Playback Speed">
+          <span id="speed-val-display">1.0x</span>
+          <input type="range" id="global-speed-slider" class="speed-slider" min="0.5" max="2.5" step="0.25" value="1.0">
+        </div>
+
+        <!-- Audio Toggle -->
+        <button id="audio-toggle-btn" class="icon-btn active" title="Sound FX Toggle">
+          🔊
+        </button>
+
+        <!-- Code Modal Inspector -->
+        <button id="code-modal-btn" class="icon-btn" title="Inspect Algorithm Code">
+          &lt;/&gt;
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div class="app-container">
+
+    <!-- Hero Header -->
+    <header class="hero-header">
+      <div class="hero-titles">
+        <div class="hero-subtitle">
+          <span>● Creative Agency Architecture</span>
+          <span>/ Interactive Simulator</span>
+        </div>
+        <h1 class="hero-title">Data Structures &amp; Algorithms</h1>
+        <p class="hero-desc">
+          State-of-the-art interactive visualizer featuring high-fidelity dark canvas stages, fluid animations, dynamic pointers, and step-by-step mathematical algorithmic reasoning.
+        </p>
+      </div>
+
+      <!-- Overlapping Agency Stats Cluster -->
+      <div class="agency-stats-cluster">
+        <div class="overlap-circle c1" title="LIFO Stack Operations">01</div>
+        <div class="overlap-circle c2" title="FIFO Queue Operations">02</div>
+        <div class="overlap-circle c3" title="Dynamic Linked List">03</div>
+      </div>
+    </header>
+
+    <!-- Sub-Navigation for Stack Options (Shown when Stack is active) -->
+    <div id="stack-subnav-wrapper" class="subnav-container">
+      <button class="subnav-btn active" data-suboption="1.1">
+        <span class="subnav-badge">1.1</span>
+        <span>Core Stack Operations</span>
+      </button>
+      <button class="subnav-btn" data-suboption="1.2">
+        <span class="subnav-badge">1.2</span>
+        <span>Infix → Postfix Conversion</span>
+      </button>
+      <button class="subnav-btn" data-suboption="1.3">
+        <span class="subnav-badge">1.3</span>
+        <span>Suffix (Postfix) Evaluation</span>
+      </button>
+      <button class="subnav-btn" data-suboption="1.4">
+        <span class="subnav-badge">1.4</span>
+        <span>Greatest Common Divisor (GCD)</span>
+      </button>
+      <button class="subnav-btn" data-suboption="1.5">
+        <span class="subnav-badge">1.5</span>
+        <span>Tower of Hanoi</span>
+      </button>
+    </div>
+
+    <!-- ====================================================================
+         MAIN OPTION 1: THE STACK (LIFO)
+         ==================================================================== -->
+    <section id="module-stack-section">
+
+      <!-- SUB-VIEW 1.1: Core Stack Operations -->
+      <div id="subview-1-1" class="canvas-card-massive">
+        <div class="canvas-ambient-glow"></div>
+        <div class="canvas-header">
+          <div class="canvas-title-group">
+            <span class="canvas-module-badge">MODULE 1.1</span>
+            <h2 class="canvas-title">Core Stack Operations (LIFO)</h2>
+          </div>
+          <div class="canvas-stats-row">
+            <div class="stat-pill">Capacity: <strong id="stack-size-stat">0 / 6</strong></div>
+            <div class="stat-pill">Top Element: <strong id="stack-top-stat">NULL</strong></div>
+          </div>
+        </div>
+
+        <div class="canvas-grid-split">
+          <!-- Agency Controls Panel -->
+          <div class="agency-controls-panel">
+            <div class="panel-header-label">Algorithm Operations</div>
+
+            <!-- Form: Push custom value -->
+            <form onsubmit="event.preventDefault(); window.stackCore.push(document.getElementById('stack-push-input').value); document.getElementById('stack-push-input').value='';">
+              <div class="pill-input-wrapper">
+                <input type="number" id="stack-push-input" class="pill-input" placeholder="Enter node value (e.g. 42)">
+                <button type="submit" class="pill-submit-btn">Push ↗</button>
+              </div>
+            </form>
+
+            <div class="agency-action-list">
+              <div class="agency-action-item" onclick="window.stackCore.push()">
+                <div class="agency-action-left">
+                  <span class="action-index">01</span>
+                  <span>Push Random Node</span>
+                </div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div class="agency-action-item" onclick="window.stackCore.pop()">
+                <div class="agency-action-left">
+                  <span class="action-index">02</span>
+                  <span>Pop Top Element</span>
+                </div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div class="agency-action-item" onclick="window.stackCore.peek()">
+                <div class="agency-action-left">
+                  <span class="action-index">03</span>
+                  <span>Peek / Display Top</span>
+                </div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div class="agency-action-item" onclick="window.stackCore.clear()">
+                <div class="agency-action-left">
+                  <span class="action-index">04</span>
+                  <span>Reset / Clear Vessel</span>
+                </div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+            </div>
+
+            <div class="control-form-group">
+              <div class="panel-header-label">Sample Presets</div>
+              <div class="presets-row">
+                <span class="preset-chip" onclick="window.stackCore.clear(); [10, 25, 40].forEach(v => window.stackCore.push(v))">Load [10, 25, 40]</span>
+                <span class="preset-chip" onclick="window.stackCore.clear(); [7, 14, 21, 28, 35].forEach(v => window.stackCore.push(v))">Load 5 Multiples</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Stage -->
+          <div class="interactive-stage">
+            <div class="stack-stage-wrapper">
+              <div id="stack-vessel" class="stack-vessel-outer">
+                <div class="stack-ruler">
+                  <span>[5]</span>
+                  <span>[4]</span>
+                  <span>[3]</span>
+                  <span>[2]</span>
+                  <span>[1]</span>
+                  <span>[0]</span>
+                </div>
+                <!-- Stack Nodes injected here -->
+              </div>
+            </div>
+
+            <!-- Bottom Narration -->
+            <div class="stage-narration">
+              <div class="narration-text">
+                <span class="narration-badge">LOG</span>
+                <span class="narration-content">Stack container initialized. Ready for operations.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 1.2: Infix to Postfix Conversion -->
+      <div id="subview-1-2" class="canvas-card-massive" style="display: none;">
+        <div class="canvas-ambient-glow"></div>
+        <div class="canvas-header">
+          <div class="canvas-title-group">
+            <span class="canvas-module-badge">MODULE 1.2</span>
+            <h2 class="canvas-title">Infix to Postfix Conversion (Shunting-Yard)</h2>
+          </div>
+          <div class="canvas-stats-row">
+            <div class="stat-pill">Rule: <strong id="infix-rule-badge">INITIALIZING</strong></div>
+          </div>
+        </div>
+
+        <div class="canvas-grid-split">
+          <!-- Agency Controls -->
+          <div class="agency-controls-panel">
+            <div class="panel-header-label">Infix Expression Input</div>
+            <form onsubmit="event.preventDefault(); window.infixPostfix.setExpression(document.getElementById('infix-expr-input').value);">
+              <div class="pill-input-wrapper">
+                <input type="text" id="infix-expr-input" class="pill-input" placeholder="(A+B)*(C-D)">
+                <button type="submit" class="pill-submit-btn">Load ↗</button>
+              </div>
+            </form>
+
+            <div class="panel-header-label" style="margin-top:14px;">Quick Presets</div>
+            <div class="presets-row">
+              <span class="preset-chip" onclick="window.infixPostfix.setExpression('(A+B)*C'); document.getElementById('infix-expr-input').value='(A+B)*C'">(A+B)*C</span>
+              <span class="preset-chip" onclick="window.infixPostfix.setExpression('A+B*C-D/E'); document.getElementById('infix-expr-input').value='A+B*C-D/E'">A+B*C-D/E</span>
+              <span class="preset-chip" onclick="window.infixPostfix.setExpression('(A+B)*(C-D)'); document.getElementById('infix-expr-input').value='(A+B)*(C-D)'">(A+B)*(C-D)</span>
+            </div>
+
+            <div class="control-form-group">
+              <div class="panel-header-label">Playback Controls</div>
+              <div class="agency-action-list">
+                <div class="agency-action-item" onclick="window.infixPostfix.toggleAutoPlay()">
+                  <div class="agency-action-left">
+                    <span class="action-index">▶</span>
+                    <span>Auto-Play / Pause</span>
+                  </div>
+                  <div class="action-circle-arrow" id="infix-play-btn">▶</div>
+                </div>
+                <div class="agency-action-item" onclick="window.infixPostfix.nextStep()">
+                  <div class="agency-action-left">
+                    <span class="action-index">→</span>
+                    <span>Next Single Step</span>
+                  </div>
+                  <div class="action-circle-arrow">→</div>
+                </div>
+                <div class="agency-action-item" onclick="window.infixPostfix.prevStep()">
+                  <div class="agency-action-left">
+                    <span class="action-index">←</span>
+                    <span>Previous Step</span>
+                  </div>
+                  <div class="action-circle-arrow">←</div>
+                </div>
+                <div class="agency-action-item" onclick="window.infixPostfix.reset()">
+                  <div class="agency-action-left">
+                    <span class="action-index">↺</span>
+                    <span>Reset Conversion</span>
+                  </div>
+                  <div class="action-circle-arrow">↺</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Stage: Split Screen -->
+          <div class="interactive-stage">
+            <div class="infix-stage-split">
+              <!-- Left: Input Tokens -->
+              <div class="stream-card">
+                <div class="stream-card-title">
+                  <span>Input Tokens Stream</span>
+                  <span class="mono" style="font-size:10px;">LEFT → RIGHT</span>
+                </div>
+                <div id="infix-input-tokens" class="tokens-tape"></div>
+              </div>
+
+              <!-- Middle: Operator Character Stack -->
+              <div class="stream-card" style="align-items: center;">
+                <div class="stream-card-title" style="width: 100%;">
+                  <span>Op Stack (LIFO)</span>
+                  <span class="mono" style="font-size:10px;">TOP</span>
+                </div>
+                <div id="infix-op-stack" class="op-stack-vessel"></div>
+              </div>
+
+              <!-- Right: Output Postfix Tape -->
+              <div class="stream-card">
+                <div class="stream-card-title">
+                  <span>Postfix Output Buffer</span>
+                  <span class="mono" style="font-size:10px;">RESULT</span>
+                </div>
+                <div id="infix-output-board" class="output-display-board"></div>
+              </div>
+            </div>
+
+            <!-- Bottom Narration -->
+            <div class="stage-narration">
+              <div class="narration-text">
+                <span class="narration-badge">LOG</span>
+                <span class="narration-content">Infix parser ready.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 1.3: Suffix (Postfix) Evaluation -->
+      <div id="subview-1-3" class="canvas-card-massive" style="display: none;">
+        <div class="canvas-ambient-glow"></div>
+        <div class="canvas-header">
+          <div class="canvas-title-group">
+            <span class="canvas-module-badge">MODULE 1.3</span>
+            <h2 class="canvas-title">Suffix (Postfix) Expression Evaluation</h2>
+          </div>
+          <div class="canvas-stats-row">
+            <div class="stat-pill">Engine: <strong>Stack Arithmetic</strong></div>
+          </div>
+        </div>
+
+        <div class="canvas-grid-split">
+          <!-- Agency Controls -->
+          <div class="agency-controls-panel">
+            <div class="panel-header-label">Postfix Expression Input</div>
+            <form onsubmit="event.preventDefault(); window.postfixEval.setExpression(document.getElementById('postfix-expr-input').value);">
+              <div class="pill-input-wrapper">
+                <input type="text" id="postfix-expr-input" class="pill-input" placeholder="5 3 + 8 2 - *">
+                <button type="submit" class="pill-submit-btn">Load ↗</button>
+              </div>
+            </form>
+
+            <div class="panel-header-label" style="margin-top:14px;">Quick Presets</div>
+            <div class="presets-row">
+              <span class="preset-chip" onclick="window.postfixEval.setExpression('5 3 + 8 2 - *'); document.getElementById('postfix-expr-input').value='5 3 + 8 2 - *'">5 3 + 8 2 - *</span>
+              <span class="preset-chip" onclick="window.postfixEval.setExpression('2 3 1 * + 9 -'); document.getElementById('postfix-expr-input').value='2 3 1 * + 9 -'">2 3 1 * + 9 -</span>
+              <span class="preset-chip" onclick="window.postfixEval.setExpression('10 2 / 5 +'); document.getElementById('postfix-expr-input').value='10 2 / 5 +'">10 2 / 5 +</span>
+            </div>
+
+            <div class="control-form-group">
+              <div class="panel-header-label">Playback Controls</div>
+              <div class="agency-action-list">
+                <div class="agency-action-item" onclick="window.postfixEval.toggleAutoPlay()">
+                  <div class="agency-action-left">
+                    <span class="action-index">▶</span>
+                    <span>Auto-Play / Pause</span>
+                  </div>
+                  <div class="action-circle-arrow" id="eval-play-btn">▶</div>
+                </div>
+                <div class="agency-action-item" onclick="window.postfixEval.nextStep()">
+                  <div class="agency-action-left">
+                    <span class="action-index">→</span>
+                    <span>Next Single Step</span>
+                  </div>
+                  <div class="action-circle-arrow">→</div>
+                </div>
+                <div class="agency-action-item" onclick="window.postfixEval.prevStep()">
+                  <div class="agency-action-left">
+                    <span class="action-index">←</span>
+                    <span>Previous Step</span>
+                  </div>
+                  <div class="action-circle-arrow">←</div>
+                </div>
+                <div class="agency-action-item" onclick="window.postfixEval.reset()">
+                  <div class="agency-action-left">
+                    <span class="action-index">↺</span>
+                    <span>Reset Evaluation</span>
+                  </div>
+                  <div class="action-circle-arrow">↺</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Stage -->
+          <div class="interactive-stage">
+            <div style="width: 100%; margin-bottom: 16px;">
+              <div style="font-size: 11px; font-weight:700; color:var(--canvas-text-dim); text-transform:uppercase; margin-bottom: 8px;">Scanned Token Stream</div>
+              <div id="eval-tokens-tape" class="tokens-tape" style="min-height: auto;"></div>
+            </div>
+
+            <div class="eval-stage-wrapper">
+              <!-- Evaluation Operand Stack Vessel -->
+              <div class="stream-card" style="align-items: center;">
+                <div class="stream-card-title" style="width: 100%;">
+                  <span>Evaluation Stack</span>
+                  <span class="mono" style="font-size: 10px;">LIFO</span>
+                </div>
+                <div id="eval-stack-vessel" class="op-stack-vessel" style="height: 250px;"></div>
+              </div>
+
+              <!-- Calculation Chamber (Flash effect on merge) -->
+              <div id="eval-calc-chamber" class="calc-chamber-card">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+
+            <!-- Bottom Narration -->
+            <div class="stage-narration">
+              <div class="narration-text">
+                <span class="narration-badge">LOG</span>
+                <span class="narration-content">Postfix evaluator ready.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 1.4: Greatest Common Divisor (GCD) -->
+      <div id="subview-1-4" class="canvas-card-massive" style="display: none;">
+        <div class="canvas-ambient-glow"></div>
+        <div class="canvas-header">
+          <div class="canvas-title-group">
+            <span class="canvas-module-badge">MODULE 1.4</span>
+            <h2 class="canvas-title">Euclidean GCD Call Stack Visualizer</h2>
+          </div>
+          <div class="canvas-stats-row">
+            <div class="stat-pill">Algorithm: <strong>Euclid's Algorithm</strong></div>
+          </div>
+        </div>
+
+        <div class="canvas-grid-split">
+          <!-- Agency Controls -->
+          <div class="agency-controls-panel">
+            <div class="panel-header-label">Parameters (A and B)</div>
+            <form onsubmit="event.preventDefault(); window.gcdVisualizer.setInputs(document.getElementById('gcd-input-a').value, document.getElementById('gcd-input-b').value);">
+              <div class="pill-input-wrapper">
+                <input type="number" id="gcd-input-a" class="pill-input" placeholder="A (e.g. 48)" style="width:50%;">
+                <input type="number" id="gcd-input-b" class="pill-input" placeholder="B (e.g. 18)" style="width:50%; border-left:1px solid rgba(255,255,255,0.1); padding-left:12px;">
+                <button type="submit" class="pill-submit-btn">Run ↗</button>
+              </div>
+            </form>
+
+            <div class="panel-header-label" style="margin-top:14px;">Quick Presets</div>
+            <div class="presets-row">
+              <span class="preset-chip" onclick="window.gcdVisualizer.setInputs(48, 18); document.getElementById('gcd-input-a').value=48; document.getElementById('gcd-input-b').value=18;">gcd(48, 18)</span>
+              <span class="preset-chip" onclick="window.gcdVisualizer.setInputs(1071, 462); document.getElementById('gcd-input-a').value=1071; document.getElementById('gcd-input-b').value=462;">gcd(1071, 462)</span>
+              <span class="preset-chip" onclick="window.gcdVisualizer.setInputs(252, 105); document.getElementById('gcd-input-a').value=252; document.getElementById('gcd-input-b').value=105;">gcd(252, 105)</span>
+            </div>
+
+            <div class="control-form-group">
+              <div class="panel-header-label">Execution Controls</div>
+              <div class="agency-action-list">
+                <div class="agency-action-item" onclick="window.gcdVisualizer.toggleAutoPlay()">
+                  <div class="agency-action-left">
+                    <span class="action-index">▶</span>
+                    <span>Auto-Solve Call Stack</span>
+                  </div>
+                  <div class="action-circle-arrow" id="gcd-play-btn">▶</div>
+                </div>
+                <div class="agency-action-item" onclick="window.gcdVisualizer.nextStep()">
+                  <div class="agency-action-left">
+                    <span class="action-index">↓</span>
+                    <span>Step Next Frame</span>
+                  </div>
+                  <div class="action-circle-arrow">↓</div>
+                </div>
+                <div class="agency-action-item" onclick="window.gcdVisualizer.prevStep()">
+                  <div class="agency-action-left">
+                    <span class="action-index">↑</span>
+                    <span>Step Previous</span>
+                  </div>
+                  <div class="action-circle-arrow">↑</div>
+                </div>
+                <div class="agency-action-item" onclick="window.gcdVisualizer.reset()">
+                  <div class="agency-action-left">
+                    <span class="action-index">↺</span>
+                    <span>Reset Stack</span>
+                  </div>
+                  <div class="action-circle-arrow">↺</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Stage -->
+          <div class="interactive-stage">
+            <div class="gcd-stage-wrapper">
+              <div style="font-size:12px; font-weight:700; color:var(--canvas-text-dim); text-transform:uppercase; margin-bottom:12px; width:100%;">
+                Recursion Call Stack Frames
+              </div>
+              <div id="gcd-stack-column" class="recursion-stack-column">
+                <!-- Stack cards drop in dynamically -->
+              </div>
+            </div>
+
+            <!-- Bottom Narration -->
+            <div class="stage-narration">
+              <div class="narration-text">
+                <span class="narration-badge">LOG</span>
+                <span class="narration-content">Euclidean Call Stack ready.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 1.5: Tower of Hanoi -->
+      <div id="subview-1-5" class="canvas-card-massive" style="display: none;">
+        <div class="canvas-ambient-glow"></div>
+        <div class="canvas-header">
+          <div class="canvas-title-group">
+            <span class="canvas-module-badge">MODULE 1.5</span>
+            <h2 class="canvas-title">Tower of Hanoi Recursive Simulator</h2>
+          </div>
+          <div class="canvas-stats-row">
+            <div class="stat-pill">Moves: <strong id="hanoi-move-count">0</strong></div>
+            <div class="stat-pill">Min Moves (2ⁿ - 1): <strong id="hanoi-min-moves">7</strong></div>
+          </div>
+        </div>
+
+        <div class="canvas-grid-split">
+          <!-- Agency Controls -->
+          <div class="agency-controls-panel">
+            <div class="panel-header-label">Number of Disks (3 - 6)</div>
+            <div class="pill-input-wrapper">
+              <select id="hanoi-disk-count" class="pill-input" onchange="window.towerOfHanoi.setDiskCount(this.value)" style="background:transparent; color:#fff; cursor:pointer;">
+                <option value="3" style="background:#131622;">3 Disks (7 moves)</option>
+                <option value="4" style="background:#131622;">4 Disks (15 moves)</option>
+                <option value="5" style="background:#131622;">5 Disks (31 moves)</option>
+                <option value="6" style="background:#131622;">6 Disks (63 moves)</option>
+              </select>
+            </div>
+
+            <div class="control-form-group">
+              <div class="panel-header-label">Solver Controls</div>
+              <div class="agency-action-list">
+                <div class="agency-action-item" onclick="window.towerOfHanoi.toggleAutoPlay()">
+                  <div class="agency-action-left">
+                    <span class="action-index">▶</span>
+                    <span>Auto-Solve Puzzle</span>
+                  </div>
+                  <div class="action-circle-arrow" id="hanoi-play-btn">▶</div>
+                </div>
+                <div class="agency-action-item" onclick="window.towerOfHanoi.nextStep()">
+                  <div class="agency-action-left">
+                    <span class="action-index">→</span>
+                    <span>Next Single Move</span>
+                  </div>
+                  <div class="action-circle-arrow">→</div>
+                </div>
+                <div class="agency-action-item" onclick="window.towerOfHanoi.prevStep()">
+                  <div class="agency-action-left">
+                    <span class="action-index">←</span>
+                    <span>Previous Move</span>
+                  </div>
+                  <div class="action-circle-arrow">←</div>
+                </div>
+                <div class="agency-action-item" onclick="window.towerOfHanoi.reset()">
+                  <div class="agency-action-left">
+                    <span class="action-index">↺</span>
+                    <span>Reset Tower</span>
+                  </div>
+                  <div class="action-circle-arrow">↺</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Stage -->
+          <div class="interactive-stage">
+            <div class="hanoi-stage-wrapper">
+              <!-- Peg A -->
+              <div id="hanoi-peg-A" class="hanoi-peg-col">
+                <span class="peg-title-badge">PEG A (SRC)</span>
+              </div>
+              <!-- Peg B -->
+              <div id="hanoi-peg-B" class="hanoi-peg-col">
+                <span class="peg-title-badge">PEG B (AUX)</span>
+              </div>
+              <!-- Peg C -->
+              <div id="hanoi-peg-C" class="hanoi-peg-col">
+                <span class="peg-title-badge">PEG C (DST)</span>
+              </div>
+            </div>
+
+            <!-- Bottom Narration -->
+            <div class="stage-narration">
+              <div class="narration-text">
+                <span class="narration-badge">LOG</span>
+                <span class="narration-content">Tower of Hanoi ready.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ====================================================================
+         MAIN OPTION 2: THE QUEUE (FIFO)
+         ==================================================================== -->
+    <section id="module-queue-section" style="display: none;">
+      <div class="canvas-card-massive">
+        <div class="canvas-ambient-glow"></div>
+        <div class="canvas-header">
+          <div class="canvas-title-group">
+            <span class="canvas-module-badge">MODULE 02</span>
+            <h2 class="canvas-title">The Queue (FIFO) Horizontal Track</h2>
+          </div>
+          <div class="canvas-stats-row">
+            <div class="stat-pill">Size: <strong id="queue-size-stat">0 / 7</strong></div>
+            <div class="stat-pill">Front: <strong id="queue-front-stat">NULL</strong></div>
+            <div class="stat-pill">Rear: <strong id="queue-rear-stat">NULL</strong></div>
+          </div>
+        </div>
+
+        <div class="canvas-grid-split">
+          <!-- Agency Controls -->
+          <div class="agency-controls-panel">
+            <div class="panel-header-label">Queue Operations</div>
+
+            <!-- Form: Enqueue custom value -->
+            <form onsubmit="event.preventDefault(); window.queueVisualizer.enqueue(document.getElementById('queue-enqueue-input').value); document.getElementById('queue-enqueue-input').value='';">
+              <div class="pill-input-wrapper">
+                <input type="number" id="queue-enqueue-input" class="pill-input" placeholder="Enter node value (e.g. 77)">
+                <button type="submit" class="pill-submit-btn">Enqueue ↗</button>
+              </div>
+            </form>
+
+            <div class="agency-action-list">
+              <div class="agency-action-item" onclick="window.queueVisualizer.enqueue()">
+                <div class="agency-action-left">
+                  <span class="action-index">01</span>
+                  <span>Enqueue Random Node</span>
+                </div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div class="agency-action-item" onclick="window.queueVisualizer.dequeue()">
+                <div class="agency-action-left">
+                  <span class="action-index">02</span>
+                  <span>Dequeue Front Node</span>
+                </div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div class="agency-action-item" onclick="window.queueVisualizer.peekFront()">
+                <div class="agency-action-left">
+                  <span class="action-index">03</span>
+                  <span>Peek Front</span>
+                </div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div class="agency-action-item" onclick="window.queueVisualizer.peekRear()">
+                <div class="agency-action-left">
+                  <span class="action-index">04</span>
+                  <span>Peek Rear</span>
+                </div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div class="agency-action-item" onclick="window.queueVisualizer.clear()">
+                <div class="agency-action-left">
+                  <span class="action-index">05</span>
+                  <span>Clear Queue Track</span>
+                </div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+            </div>
+
+            <div class="control-form-group">
+              <div class="panel-header-label">Sample Presets</div>
+              <div class="presets-row">
+                <span class="preset-chip" onclick="window.queueVisualizer.clear(); [12, 24, 36].forEach(v => window.queueVisualizer.enqueue(v))">Load [12, 24, 36]</span>
+                <span class="preset-chip" onclick="window.queueVisualizer.clear(); [10, 20, 30, 40, 50].forEach(v => window.queueVisualizer.enqueue(v))">Load 5 Multiples</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Stage: Horizontal Track -->
+          <div class="interactive-stage">
+            <div class="queue-stage-wrapper">
+              <div class="queue-track-container">
+                <div class="queue-track-label-in">
+                  <span>REAR</span>
+                  <span>→</span>
+                </div>
+                <div id="queue-track" style="display:flex; align-items:center; gap:12px; width:100%;">
+                  <!-- Queue Pill Nodes injected here -->
+                </div>
+                <div class="queue-track-label-out">
+                  <span>→</span>
+                  <span>FRONT</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Narration -->
+            <div class="stage-narration">
+              <div class="narration-text">
+                <span class="narration-badge">LOG</span>
+                <span class="narration-content">Queue horizontal track initialized. Elements enter rear and exit front.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MAIN OPTION 3: SINGLY LINKED LIST
+         ==================================================================== -->
+    <section id="module-ll-section" style="display: none;">
+      <div class="canvas-card-massive">
+        <div class="canvas-ambient-glow"></div>
+        <div class="canvas-header">
+          <div class="canvas-title-group">
+            <span class="canvas-module-badge">MODULE 03</span>
+            <h2 class="canvas-title">Singly Linked List with Dynamic Pointers</h2>
+          </div>
+          <div class="canvas-stats-row">
+            <div class="stat-pill">Nodes: <strong id="ll-length-stat">0 / 6</strong></div>
+            <div class="stat-pill">Head: <strong id="ll-head-stat">NULL</strong></div>
+          </div>
+        </div>
+
+        <div class="canvas-grid-split">
+          <!-- Agency Controls -->
+          <div class="agency-controls-panel">
+            <div class="panel-header-label">Insert Operations</div>
+            <form onsubmit="event.preventDefault(); window.linkedListVisualizer.insertHead(document.getElementById('ll-insert-val').value); document.getElementById('ll-insert-val').value='';">
+              <div class="pill-input-wrapper">
+                <input type="number" id="ll-insert-val" class="pill-input" placeholder="Node Value (e.g. 50)">
+                <button type="submit" class="pill-submit-btn">Insert Head ↗</button>
+              </div>
+            </form>
+
+            <div class="agency-action-list">
+              <div class="agency-action-item" onclick="window.linkedListVisualizer.insertTail(document.getElementById('ll-insert-val').value); document.getElementById('ll-insert-val').value='';">
+                <div class="agency-action-left">
+                  <span class="action-index">01</span>
+                  <span>Insert at Tail</span>
+                </div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <!-- Insert at specific index -->
+              <div style="display:flex; gap:8px; margin: 4px 0;">
+                <input type="number" id="ll-idx-input" class="pill-input" placeholder="Index (e.g. 1)" style="background:#090B10; border:1px solid var(--canvas-border); border-radius:var(--radius-full); padding:6px 14px; width:45%; color:#fff; font-size:12px;">
+                <button type="button" class="pill-submit-btn" style="width:55%; justify-content:center;" onclick="window.linkedListVisualizer.insertAtIndex(document.getElementById('ll-insert-val').value, document.getElementById('ll-idx-input').value); document.getElementById('ll-insert-val').value=''; document.getElementById('ll-idx-input').value='';">
+                  Insert @ Idx ↗
+                </button>
+              </div>
+
+              <div class="panel-header-label" style="margin-top:10px;">Delete Operations</div>
+              <div class="agency-action-item" onclick="window.linkedListVisualizer.deleteHead()">
+                <div class="agency-action-left">
+                  <span class="action-index">02</span>
+                  <span>Delete Head</span>
+                </div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div class="agency-action-item" onclick="window.linkedListVisualizer.deleteTail()">
+                <div class="agency-action-left">
+                  <span class="action-index">03</span>
+                  <span>Delete Tail</span>
+                </div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div class="panel-header-label" style="margin-top:10px;">Inspection &amp; Traversal</div>
+              <div class="agency-action-item" onclick="window.linkedListVisualizer.traverse()">
+                <div class="agency-action-left">
+                  <span class="action-index">04</span>
+                  <span>Traverse All Nodes</span>
+                </div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <!-- Search form -->
+              <form onsubmit="event.preventDefault(); window.linkedListVisualizer.search(document.getElementById('ll-search-val').value);">
+                <div class="pill-input-wrapper" style="margin-top:8px;">
+                  <input type="number" id="ll-search-val" class="pill-input" placeholder="Search value (e.g. 28)">
+                  <button type="submit" class="pill-submit-btn">Search ↗</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Interactive Stage -->
+          <div class="interactive-stage">
+            <div class="ll-stage-wrapper">
+              <div id="ll-nodes-track" class="ll-nodes-track">
+                <!-- Data cards and dynamic SVG arrows injected here -->
+              </div>
+            </div>
+
+            <!-- Bottom Narration -->
+            <div class="stage-narration">
+              <div class="narration-text">
+                <span class="narration-badge">LOG</span>
+                <span class="narration-content">Linked list initialized with simulated pointers.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div> <!-- End .app-container -->
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Code Inspector Modal -->
+  <div id="code-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-code-title" class="modal-title font-display">Algorithm Implementation</h3>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="modal-tabs">
+            <button class="modal-tab-btn active" data-lang="cpp">C++</button>
+            <button class="modal-tab-btn" data-lang="python">Python</button>
+            <button class="modal-tab-btn" data-lang="javascript">JavaScript</button>
+          </div>
+          <button id="modal-close-btn" class="icon-btn" style="width:32px; height:32px;">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <pre id="modal-code-display" class="code-pre"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/audio.js"></script>
+  <script src="js/code_snippets.js"></script>
+  <script src="js/stack_core.js"></script>
+  <script src="js/infix_postfix.js"></script>
+  <script src="js/postfix_eval.js"></script>
+  <script src="js/gcd_visualizer.js"></script>
+  <script src="js/tower_of_hanoi.js"></script>
+  <script src="js/queue_visualizer.js"></script>
+  <script src="js/linked_list_visualizer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

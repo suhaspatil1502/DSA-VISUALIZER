@@ -1,0 +1,806 @@
+/**
+ * Components - Agency Aesthetic UI Elements
+ * Floating pill nav, agency list controls, pill inputs, status badges, modals
+ */
+
+/* ==========================================================================
+   1. FLOATING PILL NAVBAR
+   ========================================================================== */
+.navbar-wrapper {
+  position: sticky;
+  top: 18px;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.navbar-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(15, 17, 23, 0.08);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-pill);
+  transition: all var(--transition-normal);
+}
+
+.brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 6px 12px;
+  background: var(--canvas-bg);
+  color: #fff;
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+
+.brand-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-purple);
+  box-shadow: 0 0 10px var(--accent-purple);
+  animation: pulseDot 2s infinite ease-in-out;
+}
+
+/* Nav Tabs */
+.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.nav-tab-btn .tab-num {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.nav-tab-btn:hover {
+  color: var(--accent-purple);
+  background: var(--accent-purple-subtle);
+}
+
+.nav-tab-btn.active {
+  background: var(--accent-purple);
+  color: #ffffff;
+  box-shadow: var(--shadow-purple-sm);
+}
+
+.nav-tab-btn.active .tab-num {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Nav Actions (Audio, Speed, Code) */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border-light);
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f0f2f7;
+  color: var(--text-primary);
+  transition: all var(--transition-fast);
+  font-size: 14px;
+}
+
+.icon-btn:hover {
+  background: var(--canvas-bg);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.icon-btn.active {
+  background: var(--accent-purple-subtle);
+  color: var(--accent-purple);
+}
+
+/* ==========================================================================
+   2. HERO HEADER SECTION
+   ========================================================================== */
+.hero-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 24px;
+  padding: 0 8px;
+}
+
+.hero-titles {
+  max-width: 650px;
+}
+
+.hero-subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent-purple);
+  margin-bottom: 8px;
+}
+
+.hero-title {
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.05;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.hero-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Overlapping Circular Stats Badge */
+.agency-stats-cluster {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.overlap-circle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 3px solid var(--bg-app);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  margin-left: -14px;
+  transition: transform var(--transition-spring);
+}
+
+.overlap-circle:first-child {
+  margin-left: 0;
+}
+
+.overlap-circle:hover {
+  transform: translateY(-4px) scale(1.1);
+  z-index: 5;
+}
+
+.overlap-circle.c1 { background: #0E1118; color: #fff; }
+.overlap-circle.c2 { background: var(--accent-purple); color: #fff; }
+.overlap-circle.c3 { background: #2A1F52; color: #D8B4FE; }
+
+/* ==========================================================================
+   3. SUB-NAVIGATION PILLS (Stack Sub-Options)
+   ========================================================================== */
+.subnav-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px;
+  margin-bottom: 20px;
+  scrollbar-width: none;
+}
+
+.subnav-container::-webkit-scrollbar {
+  display: none;
+}
+
+.subnav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: all var(--transition-fast);
+}
+
+.subnav-btn:hover {
+  color: var(--accent-purple);
+  border-color: rgba(123, 97, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.subnav-btn.active {
+  background: var(--canvas-bg);
+  color: #ffffff;
+  border-color: var(--canvas-bg);
+  box-shadow: 0 6px 20px rgba(12, 14, 21, 0.18);
+}
+
+.subnav-btn.active .subnav-badge {
+  background: var(--accent-purple);
+  color: #fff;
+}
+
+.subnav-badge {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  transition: all var(--transition-fast);
+}
+
+/* ==========================================================================
+   4. PRIMARY DARK VISUALIZATION CANVAS CARD
+   ========================================================================== */
+.canvas-card-massive {
+  position: relative;
+  background: var(--canvas-bg);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--canvas-border);
+  box-shadow: var(--shadow-canvas);
+  padding: 32px;
+  color: var(--canvas-text);
+  overflow: hidden;
+  margin-bottom: 28px;
+  transition: border-color var(--transition-normal);
+}
+
+@media (max-width: 900px) {
+  .canvas-card-massive {
+    padding: 20px;
+    border-radius: var(--radius-lg);
+  }
+}
+
+/* Ambient glow accent inside canvas */
+.canvas-ambient-glow {
+  position: absolute;
+  top: -120px;
+  right: -100px;
+  width: 450px;
+  height: 450px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(123, 97, 255, 0.15) 0%, rgba(123, 97, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.canvas-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--canvas-border);
+}
+
+.canvas-title-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.canvas-module-badge {
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(123, 97, 255, 0.15);
+  border: 1px solid rgba(123, 97, 255, 0.3);
+  color: var(--accent-purple-light);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.canvas-title {
+  font-size: 24px;
+  color: #ffffff;
+}
+
+.canvas-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: var(--canvas-card);
+  border: 1px solid var(--canvas-border);
+  font-size: 12px;
+  color: var(--canvas-text-dim);
+}
+
+.stat-pill strong {
+  color: #fff;
+  font-family: var(--font-mono);
+}
+
+/* Split Layout: Controls (Agency Service List) + Interactive Stage */
+.canvas-grid-split {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 28px;
+  align-items: stretch;
+  min-height: 520px;
+}
+
+@media (max-width: 1024px) {
+  .canvas-grid-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   5. AGENCY SERVICE-LIST CONTROLS
+   ========================================================================== */
+.agency-controls-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--canvas-border);
+  padding: 24px;
+}
+
+.panel-header-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--canvas-text-muted);
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+/* List of Operations */
+.agency-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.agency-action-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-md);
+  color: var(--canvas-text);
+  font-weight: 600;
+  font-size: 14px;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.agency-action-item:hover {
+  background: rgba(123, 97, 255, 0.08);
+  border-color: rgba(123, 97, 255, 0.25);
+  color: var(--accent-purple-light);
+  transform: translateX(3px);
+}
+
+.agency-action-item:hover .action-circle-arrow {
+  background: var(--accent-purple);
+  color: #ffffff;
+  transform: rotate(45deg);
+  box-shadow: 0 0 14px var(--accent-purple);
+}
+
+.agency-action-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.action-index {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--canvas-text-muted);
+}
+
+.action-circle-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--canvas-text-dim);
+  font-size: 12px;
+  transition: all var(--transition-fast);
+}
+
+/* Inputs & Form Groups */
+.control-form-group {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--canvas-border);
+}
+
+.pill-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #090B10;
+  border: 1px solid var(--canvas-border);
+  border-radius: var(--radius-full);
+  padding: 4px 6px 4px 16px;
+  transition: all var(--transition-fast);
+  margin-bottom: 12px;
+}
+
+.pill-input-wrapper:focus-within {
+  border-color: var(--accent-purple);
+  box-shadow: 0 0 16px var(--accent-purple-glow);
+}
+
+.pill-input {
+  width: 100%;
+  background: transparent;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 0;
+}
+
+.pill-input::placeholder {
+  color: var(--canvas-text-muted);
+}
+
+.pill-submit-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-purple);
+  color: #fff;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+
+.pill-submit-btn:hover {
+  background: var(--accent-purple-light);
+  box-shadow: var(--shadow-purple-sm);
+  transform: translateY(-1px);
+}
+
+.pill-submit-btn:active {
+  transform: scale(0.97);
+}
+
+/* Quick Presets Pills */
+.presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.preset-chip {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--canvas-text-dim);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.preset-chip:hover {
+  background: var(--accent-purple-subtle);
+  border-color: var(--accent-purple);
+  color: var(--accent-purple-light);
+}
+
+/* ==========================================================================
+   6. INTERACTIVE STAGE & WORKSPACE
+   ========================================================================== */
+.interactive-stage {
+  position: relative;
+  background: radial-gradient(circle at 50% 30%, #151828 0%, #0D0F18 100%);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--canvas-border);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 460px;
+  overflow: hidden;
+}
+
+/* Stage Top HUD (Step Controls, Speed, Status) */
+.stage-hud {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.hud-playback {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(12, 14, 21, 0.85);
+  backdrop-filter: blur(12px);
+  padding: 4px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--canvas-border);
+}
+
+.hud-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--canvas-text-dim);
+  font-size: 13px;
+  transition: all var(--transition-fast);
+}
+
+.hud-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.hud-btn.primary {
+  background: var(--accent-purple);
+  color: #fff;
+}
+
+.hud-btn.primary:hover {
+  background: var(--accent-purple-light);
+  box-shadow: 0 0 12px var(--accent-purple);
+}
+
+.speed-selector {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--canvas-text-muted);
+  font-family: var(--font-mono);
+  padding: 0 8px;
+}
+
+.speed-slider {
+  width: 70px;
+  accent-color: var(--accent-purple);
+  cursor: pointer;
+}
+
+/* Stage Bottom Log & Live Narration */
+.stage-narration {
+  position: absolute;
+  bottom: 16px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(12, 14, 21, 0.9);
+  backdrop-filter: blur(12px);
+  padding: 10px 18px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--canvas-border);
+  font-size: 13px;
+  color: var(--canvas-text-dim);
+  z-index: 10;
+}
+
+.narration-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.narration-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--accent-purple);
+  color: #fff;
+  letter-spacing: 0.05em;
+}
+
+/* ==========================================================================
+   7. TOAST NOTIFICATIONS & VALIDATION BADGES
+   ========================================================================== */
+.toast-container {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.agency-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-radius: var(--radius-full);
+  background: rgba(19, 22, 34, 0.94);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+  animation: toastSlideUp 0.35s var(--ease-spring);
+  transition: all var(--transition-normal);
+}
+
+.agency-toast.error {
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(35, 15, 18, 0.96);
+  color: #FCA5A5;
+}
+
+.agency-toast.success {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(12, 35, 25, 0.96);
+  color: #6EE7B7;
+}
+
+.agency-toast.info {
+  border-color: rgba(123, 97, 255, 0.4);
+  background: rgba(25, 20, 48, 0.96);
+  color: #D8B4FE;
+}
+
+.toast-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* ==========================================================================
+   8. CODE INSPECTOR MODAL
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 12, 18, 0.75);
+  backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 2000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--transition-normal);
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 840px;
+  background: #0E1119;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--canvas-border);
+  box-shadow: 0 35px 80px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  transform: scale(0.95);
+  transition: transform var(--transition-spring);
+}
+
+.modal-overlay.open .modal-card {
+  transform: scale(1);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--canvas-border);
+}
+
+.modal-title {
+  font-size: 18px;
+  color: #fff;
+}
+
+.modal-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.modal-tab-btn {
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--canvas-text-dim);
+  font-size: 12px;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+}
+
+.modal-tab-btn.active {
+  background: var(--accent-purple);
+  color: #fff;
+}
+
+.modal-body {
+  padding: 24px;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.code-pre {
+  background: #07090E;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: #E2E8F0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-x: auto;
+}

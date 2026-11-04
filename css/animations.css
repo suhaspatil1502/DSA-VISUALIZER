@@ -1,0 +1,181 @@
+/**
+ * Keyframe Animations & Micro-Interactions
+ * Fluid transitions for DSA operations, drops, dissolves, flashes, and shakes
+ */
+
+/* Drop into Stack Vessel */
+@keyframes dropIntoStack {
+  0% {
+    transform: translateY(-80px) scale(0.9);
+    opacity: 0;
+  }
+  65% {
+    transform: translateY(6px) scale(1.03);
+    opacity: 1;
+  }
+  85% {
+    transform: translateY(-2px) scale(0.99);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.anim-drop-in {
+  animation: dropIntoStack 0.45s var(--ease-spring) forwards;
+}
+
+/* Pop Out of Stack Vessel */
+@keyframes popOutOfStack {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  40% {
+    transform: translateY(-30px) scale(1.08);
+    opacity: 0.9;
+    box-shadow: 0 0 35px var(--accent-purple);
+  }
+  100% {
+    transform: translateY(-90px) scale(0.85);
+    opacity: 0;
+  }
+}
+
+.anim-pop-out {
+  animation: popOutOfStack 0.38s ease-in forwards;
+}
+
+/* Slide into Queue from Left */
+@keyframes enqueueSlide {
+  0% {
+    transform: translateX(-90px) scale(0.8);
+    opacity: 0;
+  }
+  70% {
+    transform: translateX(4px) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.anim-enqueue {
+  animation: enqueueSlide 0.4s var(--ease-spring) forwards;
+}
+
+/* Dequeue Pull Out to Right */
+@keyframes dequeueSlide {
+  0% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(90px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+.anim-dequeue {
+  animation: dequeueSlide 0.35s ease-in forwards;
+}
+
+/* Container Shake on Overflow / Underflow */
+@keyframes containerShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-0.5deg); }
+  40% { transform: translateX(8px) rotate(0.5deg); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.shake {
+  animation: containerShake 0.4s ease-in-out;
+}
+
+/* Purple Flash on Operation Merge */
+@keyframes purpleFlash {
+  0% {
+    box-shadow: 0 0 0 rgba(123, 97, 255, 0);
+    filter: brightness(1);
+  }
+  30% {
+    box-shadow: 0 0 50px rgba(123, 97, 255, 0.9), 0 0 80px rgba(160, 118, 249, 0.7);
+    filter: brightness(1.6);
+    transform: scale(1.1);
+  }
+  100% {
+    box-shadow: 0 0 15px rgba(123, 97, 255, 0.4);
+    filter: brightness(1);
+    transform: scale(1);
+  }
+}
+
+.anim-purple-flash {
+  animation: purpleFlash 0.55s ease-out;
+}
+
+/* Linked List Node Materialization */
+@keyframes nodeMaterialize {
+  0% {
+    transform: scale(0.6) translateY(20px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.anim-materialize {
+  animation: nodeMaterialize 0.4s var(--ease-spring) forwards;
+}
+
+/* Linked List Node Dissolve */
+@keyframes nodeDissolve {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.6) translateY(-20px);
+    opacity: 0;
+  }
+}
+
+.anim-dissolve {
+  animation: nodeDissolve 0.35s ease-in forwards;
+}
+
+/* Recursion Card Drop In */
+@keyframes cardDropIn {
+  0% {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Pulse Dot */
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.7; }
+}
+
+/* Toast Slide Up */
+@keyframes toastSlideUp {
+  0% {
+    transform: translateY(20px) scale(0.95);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}

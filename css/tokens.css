@@ -1,0 +1,67 @@
+/**
+ * Design Tokens - Modern Creative Agency Aesthetic
+ * Color palette, typography, radii, shadows, and transitions
+ */
+
+:root {
+  /* Brand & Core Palette */
+  --bg-app: #F5F6FA;
+  --bg-app-subtle: #ECEEF4;
+  --text-primary: #0F1117;
+  --text-secondary: #5A6072;
+  --text-muted: #8E95A8;
+  --border-light: rgba(15, 17, 23, 0.08);
+
+  /* Primary Dark Visualization Canvas */
+  --canvas-bg: #0C0E15;
+  --canvas-card: #131622;
+  --canvas-card-elevated: #1B1E2E;
+  --canvas-border: rgba(255, 255, 255, 0.07);
+  --canvas-border-focus: rgba(123, 97, 255, 0.5);
+  --canvas-text: #FFFFFF;
+  --canvas-text-dim: #9FA6BC;
+  --canvas-text-muted: #5F6780;
+
+  /* Accent Purple / Violet */
+  --accent-purple: #7B61FF;
+  --accent-purple-light: #9B86FF;
+  --accent-purple-glow: rgba(123, 97, 255, 0.35);
+  --accent-purple-subtle: rgba(123, 97, 255, 0.12);
+  --accent-gradient: linear-gradient(135deg, #7B61FF 0%, #A076F9 50%, #6546F5 100%);
+  --accent-gradient-dark: linear-gradient(180deg, #1C1938 0%, #110F24 100%);
+
+  /* Status Colors */
+  --color-success: #10B981;
+  --color-success-glow: rgba(16, 185, 129, 0.35);
+  --color-warning: #F59E0B;
+  --color-warning-glow: rgba(245, 158, 11, 0.35);
+  --color-error: #EF4444;
+  --color-error-glow: rgba(239, 68, 68, 0.35);
+  --color-info: #38BDF8;
+
+  /* Extreme Border Radii */
+  --radius-full: 9999px;
+  --radius-xl: 36px;
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+
+  /* Shadows & Glows */
+  --shadow-canvas: 0 30px 80px -20px rgba(12, 14, 21, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-pill: 0 8px 30px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-purple-glow: 0 0 35px rgba(123, 97, 255, 0.45);
+  --shadow-purple-sm: 0 4px 15px rgba(123, 97, 255, 0.3);
+  --shadow-card: 0 12px 35px -8px rgba(0, 0, 0, 0.25);
+
+  /* Typography */
+  --font-display: 'Syne', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Transitions */
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 0.18s var(--ease-smooth);
+  --transition-normal: 0.35s var(--ease-smooth);
+  --transition-spring: 0.5s var(--ease-spring);
+}

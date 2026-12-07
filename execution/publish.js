@@ -37,3 +37,4 @@ console.log(`Suggested live domain: https://${domain}`);
 console.log(`To publish to Surge right now, run:`);
 console.log(`   npx surge . ${domain}\n`);
 console.log('========================================================');
+

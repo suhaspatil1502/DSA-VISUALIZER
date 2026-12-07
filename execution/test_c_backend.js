@@ -1,0 +1,220 @@
+/**
+ * End-to-End Integration Test for the Native C99 Backend Server
+ * Spawns backend/dsa_server.exe on a test port and verifies every REST API & static route.
+ */
+
+const assert = require('assert');
+const http = require('http');
+const path = require('path');
+const { spawn } = require('child_process');
+
+const PORT = 3456;
+const ROOT = path.resolve(__dirname, '..');
+const BIN = path.join(ROOT, 'backend', process.platform === 'win32' ? 'dsa_server.exe' : 'dsa_server');
+
+function request(method, reqPath, body = null) {
+  return new Promise((resolve, reject) => {
+    const payload = body !== null ? JSON.stringify(body) : null;
+    const req = http.request(
+      {
+        hostname: '127.0.0.1',
+        port: PORT,
+        path: reqPath,
+        method,
+        headers: payload
+          ? {
+              'Content-Type': 'application/json',
+              'Content-Length': Buffer.byteLength(payload)
+            }
+          : {}
+      },
+      (res) => {
+        let data = '';
+        res.on('data', (chunk) => (data += chunk));
+        res.on('end', () => {
+          resolve({ status: res.statusCode, headers: res.headers, body: data });
+        });
+      }
+    );
+    req.on('error', reject);
+    if (payload) req.write(payload);
+    req.end();
+  });
+}
+
+async function waitForServer(retries = 20) {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const res = await request('GET', '/api/health');
+      if (res.status === 200) return;
+    } catch (_) {}
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  throw new Error('C server failed to start in time');
+}
+
+async function runTests() {
+  console.log(`Starting C backend: ${BIN} on port ${PORT}...`);
+  const proc = spawn(BIN, [String(PORT)], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+
+  proc.stderr.on('data', (d) => process.stderr.write(d.toString()));
+
+  try {
+    await waitForServer();
+    console.log('=== RUNNING NATIVE C BACKEND INTEGRATION TESTS ===');
+
+    // 1. Health check
+    let r = await request('GET', '/api/health');
+    assert.strictEqual(r.status, 200);
+    let json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, true);
+    assert.strictEqual(json.backend, 'C');
+    console.log('✓ GET /api/health -> Native C backend active');
+
+    // 2. Static file serving
+    r = await request('GET', '/');
+    assert.strictEqual(r.status, 200);
+    assert.ok(r.body.includes('Premium DSA Visualizer'));
+    assert.ok(r.body.includes('js/api.js'));
+    console.log('✓ GET / -> Static index.html served by C server');
+
+    // 3. Path traversal protection
+    r = await request('GET', '/backend/server.c');
+    assert.strictEqual(r.status, 403);
+    console.log('✓ Security: /backend/server.c blocked with 403 Forbidden');
+
+    // 4. Module 1.1: Stack (Push, Overflow, Peek, Pop, Clear, Underflow)
+    await request('POST', '/api/stack/clear');
+    for (const v of [10, 20, 30, 40, 50, 60]) {
+      r = await request('POST', '/api/stack/push', { value: v });
+      json = JSON.parse(r.body);
+      assert.strictEqual(json.ok, true);
+    }
+    assert.deepStrictEqual(json.items, [10, 20, 30, 40, 50, 60]);
+
+    r = await request('POST', '/api/stack/push', { value: 70 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, false);
+    assert.strictEqual(json.error, 'OVERFLOW');
+
+    r = await request('GET', '/api/stack/peek');
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.value, 60);
+
+    r = await request('POST', '/api/stack/pop');
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, true);
+    assert.strictEqual(json.value, 60);
+    assert.strictEqual(json.size, 5);
+
+    await request('POST', '/api/stack/clear');
+    r = await request('POST', '/api/stack/pop');
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, false);
+    assert.strictEqual(json.error, 'UNDERFLOW');
+    console.log('✓ Module 1.1: C Stack push/pop/peek/overflow/underflow/clear passed');
+
+    // 5. Module 1.2: Infix to Postfix
+    r = await request('POST', '/api/infix-to-postfix', { expression: '(A+B)*(C-D)' });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, true);
+    assert.strictEqual(json.result, 'AB+CD-*');
+    assert.ok(json.steps.length > 5);
+    console.log('✓ Module 1.2: C Infix to Postfix passed ((A+B)*(C-D) -> AB+CD-*)');
+
+    // 6. Module 1.3: Postfix Evaluation
+    r = await request('POST', '/api/postfix-eval', { expression: '5 3 + 8 2 - *' });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, true);
+    assert.strictEqual(json.result, 48);
+    assert.ok(json.steps.some((s) => s.chamber && s.chamber.phase === 'MERGE'));
+    console.log('✓ Module 1.3: C Postfix Evaluation passed (5 3 + 8 2 - * = 48)');
+
+    // 7. Module 1.4: Euclidean GCD
+    r = await request('POST', '/api/gcd', { a: 48, b: 18 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, true);
+    assert.strictEqual(json.result, 6);
+    assert.ok(json.steps.some((s) => s.phase === 'RESOLVE'));
+    console.log('✓ Module 1.4: C Euclidean GCD passed (gcd(48, 18) = 6)');
+
+    // 8. Module 1.5: Tower of Hanoi
+    r = await request('POST', '/api/hanoi', { disks: 4 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, true);
+    assert.strictEqual(json.minMoves, 15);
+    assert.strictEqual(json.moves.length, 15);
+    console.log('✓ Module 1.5: C Tower of Hanoi passed (4 disks -> 15 moves)');
+
+    // 9. Module 2: Queue (FIFO)
+    await request('POST', '/api/queue/clear');
+    for (const v of [1, 2, 3, 4, 5, 6, 7]) {
+      r = await request('POST', '/api/queue/enqueue', { value: v });
+      json = JSON.parse(r.body);
+      assert.strictEqual(json.ok, true);
+    }
+    r = await request('POST', '/api/queue/enqueue', { value: 8 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, false);
+    assert.strictEqual(json.error, 'OVERFLOW');
+
+    r = await request('GET', '/api/queue/front');
+    assert.strictEqual(JSON.parse(r.body).value, 1);
+    r = await request('GET', '/api/queue/rear');
+    assert.strictEqual(JSON.parse(r.body).value, 7);
+
+    r = await request('POST', '/api/queue/dequeue');
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, true);
+    assert.strictEqual(json.value, 1);
+
+    await request('POST', '/api/queue/clear');
+    r = await request('POST', '/api/queue/dequeue');
+    assert.strictEqual(JSON.parse(r.body).error, 'UNDERFLOW');
+    console.log('✓ Module 2: C Queue enqueue/dequeue/front/rear/overflow/underflow passed');
+
+    // 10. Module 3: Singly Linked List (malloc/free heap addresses)
+    r = await request('POST', '/api/ll/reset');
+    json = JSON.parse(r.body);
+    assert.deepStrictEqual(json.nodes.map((n) => n.data), [14, 28, 42]);
+    assert.ok(/^0x[0-9A-F]{4}$/.test(json.nodes[0].addr));
+
+    r = await request('POST', '/api/ll/insert-head', { value: 7 });
+    json = JSON.parse(r.body);
+    assert.deepStrictEqual(json.nodes.map((n) => n.data), [7, 14, 28, 42]);
+
+    r = await request('POST', '/api/ll/insert-tail', { value: 99 });
+    json = JSON.parse(r.body);
+    assert.deepStrictEqual(json.nodes.map((n) => n.data), [7, 14, 28, 42, 99]);
+
+    r = await request('POST', '/api/ll/insert-at', { value: 21, index: 2 });
+    json = JSON.parse(r.body);
+    assert.deepStrictEqual(json.nodes.map((n) => n.data), [7, 14, 21, 28, 42, 99]);
+
+    r = await request('POST', '/api/ll/search', { value: 28 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, true);
+    assert.strictEqual(json.index, 3);
+
+    r = await request('POST', '/api/ll/delete-value', { value: 21 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, true);
+    assert.deepStrictEqual(json.nodes.map((n) => n.data), [7, 14, 28, 42, 99]);
+
+    r = await request('POST', '/api/ll/delete-head');
+    assert.strictEqual(JSON.parse(r.body).value, 7);
+
+    r = await request('POST', '/api/ll/delete-tail');
+    assert.strictEqual(JSON.parse(r.body).value, 99);
+    console.log('✓ Module 3: C Linked List (real malloc/free & heap addrs) passed');
+
+    console.log('\n🎉 ALL NATIVE C BACKEND INTEGRATION TESTS PASSED!');
+  } finally {
+    proc.kill();
+  }
+}
+
+runTests().catch((err) => {
+  console.error('❌ Integration test failed:', err);
+  process.exit(1);
+});

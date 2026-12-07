@@ -8,14 +8,19 @@ class AppController {
     this.currentModule = 'stack'; // 'stack' | 'queue' | 'linkedlist'
     this.currentSubOption = '1.1'; // '1.1' | '1.2' | '1.3' | '1.4' | '1.5'
     this.speed = 1.0;
-    this.activeCodeLang = 'cpp'; // 'cpp' | 'python' | 'javascript'
+    this.activeCodeLang = 'c'; // 'c' | 'cpp' | 'python' | 'javascript'
   }
 
-  init() {
+  async init() {
     this.bindEvents();
+    const cOnline = await window.cApi.checkHealth();
     this.switchModule('stack');
     this.switchSubOption('1.1');
-    this.setNarration('Welcome to <strong>DSA Visualizer & Simulator</strong>. Select an operation to begin.');
+    this.setNarration(
+      cOnline
+        ? 'Connected to <strong>Native C99 Backend Server</strong>. All DSA operations execute in compiled C.'
+        : 'Welcome to <strong>DSA Visualizer & Simulator</strong>. Select an operation to begin.'
+    );
   }
 
   bindEvents() {
@@ -229,7 +234,7 @@ class AppController {
 
     if (titleEl) titleEl.textContent = `${snippetData.title} (${this.activeCodeLang.toUpperCase()})`;
     if (codePre) {
-      codePre.textContent = snippetData[this.activeCodeLang] || snippetData.cpp;
+      codePre.textContent = snippetData[this.activeCodeLang] || snippetData.c || snippetData.cpp;
     }
   }
 }

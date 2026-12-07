@@ -1,7 +1,6 @@
 /**
  * Sub-Option 1.4: Greatest Common Divisor (GCD) Euclidean Algorithm
- * Visualizes the recursion Call Stack.
- * Cards drop in vertically as calls recurse, and resolve downwards returning results.
+ * Powered by Native C Backend (/api/gcd) with client fallback
  */
 
 class GCDVisualizer {
@@ -13,11 +12,10 @@ class GCDVisualizer {
     this.isPlaying = false;
     this.playTimer = null;
 
-    // DOM Reference
     this.stackColEl = null;
   }
 
-  mount() {
+  async mount() {
     this.stackColEl = document.getElementById('gcd-stack-column');
 
     const inputA = document.getElementById('gcd-input-a');
@@ -25,24 +23,30 @@ class GCDVisualizer {
     if (inputA) inputA.value = this.a;
     if (inputB) inputB.value = this.b;
 
-    this.buildRecursionSteps();
+    await this.buildRecursionSteps();
     this.renderStep(0);
   }
 
-  setInputs(numA, numB) {
+  async setInputs(numA, numB) {
     this.a = Math.max(0, parseInt(numA, 10) || 0);
     this.b = Math.max(0, parseInt(numB, 10) || 0);
     this.stopAutoPlay();
-    this.buildRecursionSteps();
+    await this.buildRecursionSteps();
     this.renderStep(0);
     window.app.showToast(`Euclidean GCD set to: gcd(${this.a}, ${this.b})`, 'info');
   }
 
-  buildRecursionSteps() {
+  async buildRecursionSteps() {
+    const res = await window.cApi.post('/api/gcd', { a: this.a, b: this.b });
+    if (res && res.ok && Array.isArray(res.steps)) {
+      this.steps = res.steps;
+      this.currentStepIdx = 0;
+      return;
+    }
+
+    // Fallback when C backend is offline
     this.steps = [];
     const calls = [];
-
-    // Phase 1: Recursive winding
     let currentA = this.a;
     let currentB = this.b;
     let depth = 0;
@@ -78,7 +82,6 @@ class GCDVisualizer {
 
     const finalGCD = calls[calls.length - 1].returnValue;
 
-    // Phase 2: Stack unwinding
     for (let d = calls.length - 1; d >= 0; d--) {
       calls[d].returnValue = finalGCD;
       this.steps.push({
@@ -109,17 +112,12 @@ class GCDVisualizer {
     if (!this.stackColEl) return;
     this.stackColEl.innerHTML = '';
 
-    // Render cards from depth 0 down to max depth
     step.calls.forEach((call, d) => {
       const card = document.createElement('div');
       let cls = 'recursion-call-card';
 
-      if (d === step.highlightDepth) {
-        cls += ' active-call';
-      }
-      if (call.isBase) {
-        cls += ' base-case';
-      }
+      if (d === step.highlightDepth) cls += ' active-call';
+      if (call.isBase) cls += ' base-case';
       card.className = cls;
 
       card.innerHTML = `
@@ -141,13 +139,9 @@ class GCDVisualizer {
 
     window.app.setNarration(step.narration);
 
-    if (step.phase === 'CALL') {
-      window.soundEngine.push();
-    } else if (step.phase === 'RESOLVE') {
-      window.soundEngine.pop();
-    } else if (step.phase === 'COMPLETE') {
-      window.soundEngine.success();
-    }
+    if (step.phase === 'CALL') window.soundEngine.push();
+    else if (step.phase === 'RESOLVE') window.soundEngine.pop();
+    else if (step.phase === 'COMPLETE') window.soundEngine.success();
   }
 
   nextStep() {
@@ -170,11 +164,8 @@ class GCDVisualizer {
   }
 
   toggleAutoPlay() {
-    if (this.isPlaying) {
-      this.stopAutoPlay();
-    } else {
-      this.startAutoPlay();
-    }
+    if (this.isPlaying) this.stopAutoPlay();
+    else this.startAutoPlay();
   }
 
   startAutoPlay() {
@@ -207,4 +198,3 @@ class GCDVisualizer {
 }
 
 window.gcdVisualizer = new GCDVisualizer();
-

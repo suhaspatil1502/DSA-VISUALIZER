@@ -1,7 +1,6 @@
 /**
  * Sub-Option 1.5: Tower of Hanoi
- * Features 3 minimalist pegs, gradient violet-to-purple rounded disks,
- * auto-solver, step playback, and mathematical stats.
+ * Powered by Native C Backend (/api/hanoi) with client fallback
  */
 
 class TowerOfHanoiVisualizer {
@@ -13,7 +12,6 @@ class TowerOfHanoiVisualizer {
     this.isPlaying = false;
     this.playTimer = null;
 
-    // DOM Elements
     this.pegA = null;
     this.pegB = null;
     this.pegC = null;
@@ -21,7 +19,7 @@ class TowerOfHanoiVisualizer {
     this.minMovesEl = null;
   }
 
-  mount() {
+  async mount() {
     this.pegA = document.getElementById('hanoi-peg-A');
     this.pegB = document.getElementById('hanoi-peg-B');
     this.pegC = document.getElementById('hanoi-peg-C');
@@ -33,29 +31,30 @@ class TowerOfHanoiVisualizer {
       selectEl.value = this.numDisks;
     }
 
-    this.initPuzzle(this.numDisks);
+    await this.initPuzzle(this.numDisks);
   }
 
-  setDiskCount(count) {
+  async setDiskCount(count) {
     this.numDisks = Math.min(6, Math.max(3, parseInt(count, 10) || 3));
     this.stopAutoPlay();
-    this.initPuzzle(this.numDisks);
+    await this.initPuzzle(this.numDisks);
     window.app.showToast(`Tower of Hanoi set to ${this.numDisks} disks`, 'info');
   }
 
-  initPuzzle(n) {
-    this.pegs = {
-      A: [],
-      B: [],
-      C: []
-    };
-    // Disks on Peg A from largest (n) at bottom to smallest (1) at top
+  async initPuzzle(n) {
+    this.pegs = { A: [], B: [], C: [] };
     for (let i = n; i >= 1; i--) {
       this.pegs.A.push(i);
     }
 
     this.moveHistory = [];
-    this.generateSolution(n, 'A', 'C', 'B');
+    const res = await window.cApi.post('/api/hanoi', { disks: n });
+    if (res && res.ok && Array.isArray(res.moves)) {
+      this.moveHistory = res.moves;
+    } else {
+      this.generateSolution(n, 'A', 'C', 'B');
+    }
+
     this.currentMoveIdx = -1;
 
     const minMoves = Math.pow(2, n) - 1;
@@ -63,7 +62,8 @@ class TowerOfHanoiVisualizer {
     if (this.moveCountEl) this.moveCountEl.textContent = '0';
 
     this.render();
-    window.app.setNarration(`Tower of Hanoi initialized with <strong>${n} disks</strong>. Optimal solution requires <strong>${minMoves} moves</strong>.`);
+    const via = res ? 'via Native C recursive solver' : '';
+    window.app.setNarration(`Tower of Hanoi initialized with <strong>${n} disks</strong> ${via}. Optimal solution requires <strong>${minMoves} moves</strong>.`);
   }
 
   generateSolution(n, from, to, aux) {
@@ -82,7 +82,6 @@ class TowerOfHanoiVisualizer {
       if (!pegEl) return;
       pegEl.innerHTML = `<span class="peg-title-badge">PEG ${pegKey}</span>`;
 
-      // Render disks from bottom to top
       this.pegs[pegKey].forEach((diskSize) => {
         const diskEl = document.createElement('div');
         diskEl.className = 'hanoi-disk';
@@ -102,7 +101,6 @@ class TowerOfHanoiVisualizer {
       this.currentMoveIdx++;
       const move = this.moveHistory[this.currentMoveIdx];
 
-      // Remove from source peg, add to target peg
       const disk = this.pegs[move.from].pop();
       this.pegs[move.to].push(disk);
 
@@ -120,7 +118,6 @@ class TowerOfHanoiVisualizer {
       if (this.currentMoveIdx < 0) return false;
       const move = this.moveHistory[this.currentMoveIdx];
 
-      // Undo move: move back from target to source
       const disk = this.pegs[move.to].pop();
       this.pegs[move.from].push(disk);
 
@@ -140,22 +137,19 @@ class TowerOfHanoiVisualizer {
     this.executeMove(false);
   }
 
-  reset() {
+  async reset() {
     this.stopAutoPlay();
-    this.initPuzzle(this.numDisks);
+    await this.initPuzzle(this.numDisks);
   }
 
   toggleAutoPlay() {
-    if (this.isPlaying) {
-      this.stopAutoPlay();
-    } else {
-      this.startAutoPlay();
-    }
+    if (this.isPlaying) this.stopAutoPlay();
+    else this.startAutoPlay();
   }
 
-  startAutoPlay() {
+  async startAutoPlay() {
     if (this.currentMoveIdx >= this.moveHistory.length - 1) {
-      this.initPuzzle(this.numDisks);
+      await this.initPuzzle(this.numDisks);
     }
     this.isPlaying = true;
     const playBtn = document.getElementById('hanoi-play-btn');
@@ -183,4 +177,3 @@ class TowerOfHanoiVisualizer {
 }
 
 window.towerOfHanoi = new TowerOfHanoiVisualizer();
-

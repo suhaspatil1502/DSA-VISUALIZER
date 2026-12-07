@@ -1,7 +1,6 @@
 /**
  * Sub-Option 1.3: Suffix (Postfix) Expression Evaluation
- * Visualizes operands sliding into stack, operator detection, top two numbers detaching,
- * merging with purple flash, and pushing the computed result back.
+ * Powered by Native C Backend (/api/postfix-eval) with client fallback
  */
 
 class PostfixEvalVisualizer {
@@ -19,7 +18,7 @@ class PostfixEvalVisualizer {
     this.tokensTapeEl = null;
   }
 
-  mount() {
+  async mount() {
     this.stackEl = document.getElementById('eval-stack-vessel');
     this.chamberEl = document.getElementById('eval-calc-chamber');
     this.tokensTapeEl = document.getElementById('eval-tokens-tape');
@@ -29,22 +28,30 @@ class PostfixEvalVisualizer {
       inputField.value = this.expression;
     }
 
-    this.parseAndBuildSteps();
+    await this.parseAndBuildSteps();
     this.renderStep(0);
   }
 
-  setExpression(expr) {
+  async setExpression(expr) {
     if (!expr || !expr.trim()) return;
     this.expression = expr.trim();
     this.stopAutoPlay();
-    this.parseAndBuildSteps();
+    await this.parseAndBuildSteps();
     this.renderStep(0);
     window.app.showToast(`Postfix expression loaded: ${this.expression}`, 'info');
   }
 
-  parseAndBuildSteps() {
+  async parseAndBuildSteps() {
+    const res = await window.cApi.post('/api/postfix-eval', { expression: this.expression });
+    if (res && res.ok && Array.isArray(res.steps)) {
+      this.tokens = res.tokens || [];
+      this.steps = res.steps;
+      this.currentStepIdx = 0;
+      return;
+    }
+
+    // Fallback when C backend is offline
     this.steps = [];
-    // Split by whitespace or individual characters if no spaces
     if (this.expression.includes(' ')) {
       this.tokens = this.expression.split(/\s+/).filter(Boolean);
     } else {
@@ -52,8 +59,6 @@ class PostfixEvalVisualizer {
     }
 
     const stack = [];
-
-    // Step 0: Initial
     this.steps.push({
       tokenIdx: -1,
       stack: [],
@@ -66,22 +71,20 @@ class PostfixEvalVisualizer {
       const token = this.tokens[i];
 
       if (!isNaN(token)) {
-        // Operand: push to stack
         stack.push(Number(token));
         this.steps.push({
           tokenIdx: i,
-          token: token,
+          token,
           stack: [...stack],
           chamber: null,
           narration: `Operand <strong>${token}</strong> scanned. Pushing onto evaluation stack.`,
           action: "PUSH_OPERAND"
         });
       } else if (['+', '-', '*', '/', '^'].includes(token)) {
-        // Operator: pop top two operands
         if (stack.length < 2) {
           this.steps.push({
             tokenIdx: i,
-            token: token,
+            token,
             stack: [...stack],
             chamber: null,
             narration: `Error: Insufficient operands for operator <strong>'${token}'</strong>.`,
@@ -93,42 +96,38 @@ class PostfixEvalVisualizer {
         const b = stack.pop();
         const a = stack.pop();
 
-        // Substep 1: Detach to calculation chamber
         this.steps.push({
           tokenIdx: i,
-          token: token,
+          token,
           stack: [...stack],
           chamber: { a, b, op: token, phase: "DETACH" },
           narration: `Operator <strong>'${token}'</strong> encountered. Detaching top operands: <strong>${a}</strong> and <strong>${b}</strong> into chamber.`,
           action: "DETACH"
         });
 
-        // Compute result
-        let res = 0;
-        if (token === '+') res = a + b;
-        else if (token === '-') res = a - b;
-        else if (token === '*') res = a * b;
-        else if (token === '/') res = b !== 0 ? Math.floor(a / b) : 0;
-        else if (token === '^') res = Math.pow(a, b);
+        let resVal = 0;
+        if (token === '+') resVal = a + b;
+        else if (token === '-') resVal = a - b;
+        else if (token === '*') resVal = a * b;
+        else if (token === '/') resVal = b !== 0 ? Math.trunc(a / b) : 0;
+        else if (token === '^') resVal = Math.pow(a, b);
 
-        // Substep 2: Merge & Calculate with purple flash
         this.steps.push({
           tokenIdx: i,
-          token: token,
+          token,
           stack: [...stack],
-          chamber: { a, b, op: token, result: res, phase: "MERGE" },
-          narration: `Calculated: <strong>${a} ${token} ${b} = ${res}</strong>. Merging operands!`,
+          chamber: { a, b, op: token, result: resVal, phase: "MERGE" },
+          narration: `Calculated: <strong>${a} ${token} ${b} = ${resVal}</strong>. Merging operands!`,
           action: "CALCULATE"
         });
 
-        // Substep 3: Push result back onto stack
-        stack.push(res);
+        stack.push(resVal);
         this.steps.push({
           tokenIdx: i,
-          token: token,
+          token,
           stack: [...stack],
           chamber: null,
-          narration: `Pushed computed result <strong>${res}</strong> back onto stack.`,
+          narration: `Pushed computed result <strong>${resVal}</strong> back onto stack.`,
           action: "PUSH_RESULT"
         });
       }
@@ -153,7 +152,6 @@ class PostfixEvalVisualizer {
     this.currentStepIdx = idx;
     const step = this.steps[idx];
 
-    // 1. Tokens Tape
     if (this.tokensTapeEl) {
       this.tokensTapeEl.innerHTML = '';
       this.tokens.forEach((t, i) => {
@@ -168,7 +166,6 @@ class PostfixEvalVisualizer {
       });
     }
 
-    // 2. Evaluation Stack Vessel
     if (this.stackEl) {
       this.stackEl.innerHTML = '';
       step.stack.forEach((val, i) => {
@@ -192,7 +189,6 @@ class PostfixEvalVisualizer {
       }
     }
 
-    // 3. Calculation Chamber
     if (this.chamberEl) {
       if (!step.chamber) {
         this.chamberEl.innerHTML = `
@@ -217,13 +213,10 @@ class PostfixEvalVisualizer {
           </div>
         `;
 
-        if (isMerge) {
-          window.soundEngine.merge();
-        }
+        if (isMerge) window.soundEngine.merge();
       }
     }
 
-    // Narration
     window.app.setNarration(step.narration);
 
     if (step.action === "COMPLETE") {
@@ -255,11 +248,8 @@ class PostfixEvalVisualizer {
   }
 
   toggleAutoPlay() {
-    if (this.isPlaying) {
-      this.stopAutoPlay();
-    } else {
-      this.startAutoPlay();
-    }
+    if (this.isPlaying) this.stopAutoPlay();
+    else this.startAutoPlay();
   }
 
   startAutoPlay() {
@@ -292,4 +282,3 @@ class PostfixEvalVisualizer {
 }
 
 window.postfixEval = new PostfixEvalVisualizer();
-

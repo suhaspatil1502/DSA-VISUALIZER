@@ -34,6 +34,11 @@ venv/
 ENV/
 env/
 
+# Compiled C binaries and object files
+*.exe
+*.o
+backend/dsa_server
+
 # IDE & Editor files
 .vscode/
 .idea/

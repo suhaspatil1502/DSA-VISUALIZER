@@ -1,16 +1,44 @@
 /**
- * Reference Code Implementations (C++, Python, JavaScript)
+ * Reference Code Implementations (C, C++, Python, JavaScript)
  * Rendered in the Agency Code Inspector
  */
 
 const CODE_DATABASE = {
   stack_core: {
     title: "The Stack (LIFO) Operations",
+    c: `/* Pure C99 Stack Implementation (LIFO) */
+#include <stdio.h>
+#define MAX_SIZE 6
+
+typedef struct {
+    int items[MAX_SIZE];
+    int top;
+} Stack;
+
+void stack_init(Stack *s) { s->top = -1; }
+
+int stack_push(Stack *s, int x) {
+    if (s->top >= MAX_SIZE - 1) return 0; /* Overflow */
+    s->items[++s->top] = x;
+    return 1;
+}
+
+int stack_pop(Stack *s, int *out) {
+    if (s->top < 0) return 0; /* Underflow */
+    *out = s->items[s->top--];
+    return 1;
+}
+
+int stack_peek(const Stack *s, int *out) {
+    if (s->top < 0) return 0;
+    *out = s->items[s->top];
+    return 1;
+}`,
     cpp: `// C++ Stack Implementation using Array
 #include <iostream>
 using namespace std;
 
-#define MAX_SIZE 8
+#define MAX_SIZE 6
 
 class Stack {
     int top;
@@ -44,7 +72,7 @@ public:
 };`,
     python: `# Python Stack Implementation (LIFO)
 class Stack:
-    def __init__(self, max_size=8):
+    def __init__(self, max_size=6):
         self.items = []
         self.max_size = max_size
 
@@ -59,44 +87,67 @@ class Stack:
         return self.items.pop()
 
     def peek(self):
-        return self.items[-1] if self.items else None
-
-    def is_empty(self):
-        return len(self.items) == 0`,
+        return self.items[-1] if self.items else None`,
     javascript: `// Modern JavaScript Stack (LIFO)
 class Stack {
-  constructor(maxSize = 8) {
+  constructor(maxSize = 6) {
     this.items = [];
     this.maxSize = maxSize;
   }
 
   push(element) {
-    if (this.items.length >= this.maxSize) {
-      throw new Error("Stack Overflow");
-    }
+    if (this.items.length >= this.maxSize) throw new Error("Stack Overflow");
     this.items.push(element);
     return true;
   }
 
   pop() {
-    if (this.isEmpty()) {
-      throw new Error("Stack Underflow");
-    }
+    if (!this.items.length) throw new Error("Stack Underflow");
     return this.items.pop();
   }
 
-  peek() {
-    return this.items[this.items.length - 1];
-  }
-
-  isEmpty() {
-    return this.items.length === 0;
-  }
+  peek() { return this.items[this.items.length - 1]; }
 }`
   },
 
   infix_postfix: {
     title: "Infix to Postfix (Shunting-Yard Algorithm)",
+    c: `/* Pure C99 Infix to Postfix (Shunting-Yard) */
+#include <ctype.h>
+#include <string.h>
+
+int precedence(char op) {
+    if (op == '^') return 3;
+    if (op == '*' || op == '/') return 2;
+    if (op == '+' || op == '-') return 1;
+    return 0;
+}
+
+void infix_to_postfix(const char *infix, char *postfix) {
+    char stack[256];
+    int top = -1, k = 0;
+
+    for (int i = 0; infix[i]; i++) {
+        char c = infix[i];
+        if (isspace((unsigned char)c)) continue;
+        if (isalnum((unsigned char)c)) {
+            postfix[k++] = c;
+        } else if (c == '(') {
+            stack[++top] = c;
+        } else if (c == ')') {
+            while (top >= 0 && stack[top] != '(') postfix[k++] = stack[top--];
+            if (top >= 0) top--; /* discard '(' */
+        } else {
+            while (top >= 0 && stack[top] != '(' &&
+                   precedence(stack[top]) >= precedence(c)) {
+                postfix[k++] = stack[top--];
+            }
+            stack[++top] = c;
+        }
+    }
+    while (top >= 0) postfix[k++] = stack[top--];
+    postfix[k] = '\\0';
+}`,
     cpp: `// C++ Infix to Postfix conversion
 #include <iostream>
 #include <stack>
@@ -129,51 +180,35 @@ string infixToPostfix(string s) {
             st.push(c);
         }
     }
-    while (!st.empty()) {
-        result += st.top();
-        st.pop();
-    }
+    while (!st.empty()) { result += st.top(); st.pop(); }
     return result;
 }`,
     python: `# Python Infix to Postfix conversion
 def infix_to_postfix(expression):
     precedence = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3}
-    stack = []
-    output = []
-
+    stack, output = [], []
     for token in expression:
-        if token.isalnum():
-            output.append(token)
-        elif token == '(':
-            stack.append(token)
+        if token.isalnum(): output.append(token)
+        elif token == '(': stack.append(token)
         elif token == ')':
-            while stack and stack[-1] != '(':
-                output.append(stack.pop())
+            while stack and stack[-1] != '(': output.append(stack.pop())
             if stack: stack.pop()
         else:
-            while (stack and stack[-1] != '(' and
-                   precedence.get(stack[-1], 0) >= precedence.get(token, 0)):
+            while stack and stack[-1] != '(' and precedence.get(stack[-1], 0) >= precedence.get(token, 0):
                 output.append(stack.pop())
             stack.append(token)
-
-    while stack:
-        output.append(stack.pop())
+    while stack: output.append(stack.pop())
     return "".join(output)`,
     javascript: `// JavaScript Infix to Postfix
 function infixToPostfix(expr) {
   const precedence = { '+': 1, '-': 1, '*': 2, '/': 2, '^': 3 };
   const stack = [];
   let output = "";
-
   for (const char of expr.replace(/\\s+/g, '')) {
-    if (/[a-zA-Z0-9]/.test(char)) {
-      output += char;
-    } else if (char === '(') {
-      stack.push(char);
-    } else if (char === ')') {
-      while (stack.length && stack[stack.length - 1] !== '(') {
-        output += stack.pop();
-      }
+    if (/[a-zA-Z0-9]/.test(char)) output += char;
+    else if (char === '(') stack.push(char);
+    else if (char === ')') {
+      while (stack.length && stack[stack.length - 1] !== '(') output += stack.pop();
       stack.pop();
     } else {
       while (stack.length && stack[stack.length - 1] !== '(' &&
@@ -190,18 +225,46 @@ function infixToPostfix(expr) {
 
   postfix_eval: {
     title: "Suffix (Postfix) Expression Evaluation",
+    c: `/* Pure C99 Suffix (Postfix) Expression Evaluation */
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+int evaluate_postfix(const char *tokens[], int n) {
+    int stack[128];
+    int top = -1;
+
+    for (int i = 0; i < n; i++) {
+        const char *t = tokens[i];
+        char *end = NULL;
+        long val = strtol(t, &end, 10);
+        if (end != t && *end == '\\0') {
+            stack[++top] = (int)val;
+        } else {
+            int b = stack[top--];
+            int a = stack[top--];
+            int res = 0;
+            if (t[0] == '+') res = a + b;
+            else if (t[0] == '-') res = a - b;
+            else if (t[0] == '*') res = a * b;
+            else if (t[0] == '/') res = (b != 0) ? (a / b) : 0;
+            else if (t[0] == '^') res = (int)pow((double)a, (double)b);
+            stack[++top] = res;
+        }
+    }
+    return stack[top];
+}`,
     cpp: `// C++ Suffix Evaluation using Stack
-#include <iostream>
 #include <stack>
-#include <cmath>
+#include <vector>
+#include <string>
 using namespace std;
 
 int evaluatePostfix(vector<string>& tokens) {
     stack<int> st;
     for (const string& token : tokens) {
-        if (isdigit(token[0])) {
-            st.push(stoi(token));
-        } else {
+        if (isdigit(token[0])) st.push(stoi(token));
+        else {
             int op2 = st.top(); st.pop();
             int op1 = st.top(); st.pop();
             if (token == "+") st.push(op1 + op2);
@@ -216,11 +279,9 @@ int evaluatePostfix(vector<string>& tokens) {
 def evaluate_postfix(tokens):
     stack = []
     for token in tokens:
-        if token.isdigit():
-            stack.append(int(token))
+        if token.isdigit(): stack.append(int(token))
         else:
-            op2 = stack.pop()
-            op1 = stack.pop()
+            op2, op1 = stack.pop(), stack.pop()
             if token == '+': stack.append(op1 + op2)
             elif token == '-': stack.append(op1 - op2)
             elif token == '*': stack.append(op1 * op2)
@@ -230,17 +291,13 @@ def evaluate_postfix(tokens):
 function evaluatePostfix(tokens) {
   const stack = [];
   for (const token of tokens) {
-    if (!isNaN(token)) {
-      stack.push(Number(token));
-    } else {
-      const b = stack.pop();
-      const a = stack.pop();
-      let res = 0;
-      if (token === '+') res = a + b;
-      else if (token === '-') res = a - b;
-      else if (token === '*') res = a * b;
-      else if (token === '/') res = Math.floor(a / b);
-      stack.push(res);
+    if (!isNaN(token)) stack.push(Number(token));
+    else {
+      const b = stack.pop(), a = stack.pop();
+      if (token === '+') stack.push(a + b);
+      else if (token === '-') stack.push(a - b);
+      else if (token === '*') stack.push(a * b);
+      else if (token === '/') stack.push(Math.trunc(a / b));
     }
   }
   return stack.pop();
@@ -249,34 +306,42 @@ function evaluatePostfix(tokens) {
 
   gcd_visualizer: {
     title: "Euclidean GCD Algorithm (Call Stack)",
-    cpp: `// C++ Recursive Euclidean GCD
-#include <iostream>
-using namespace std;
+    c: `/* Pure C99 Recursive Euclidean GCD */
+#include <stdio.h>
 
 int gcd(int a, int b) {
-    // Base Case
+    /* Base Case */
     if (b == 0) return a;
-    // Recursive Step
+    /* Recursive Step */
+    return gcd(b, a % b);
+}`,
+    cpp: `// C++ Recursive Euclidean GCD
+int gcd(int a, int b) {
+    if (b == 0) return a;
     return gcd(b, a % b);
 }`,
     python: `# Python Recursive Euclidean GCD
 def gcd(a, b):
-    # Base Case
-    if b == 0:
-        return a
-    # Recursive Call
+    if b == 0: return a
     return gcd(b, a % b)`,
     javascript: `// JavaScript Recursive Euclidean GCD
 function gcd(a, b) {
-  // Base Case
   if (b === 0) return a;
-  // Recursive Call
   return gcd(b, a % b);
 }`
   },
 
   tower_of_hanoi: {
     title: "Tower of Hanoi Recursive Solver",
+    c: `/* Pure C99 Recursive Tower of Hanoi */
+#include <stdio.h>
+
+void hanoi(int n, char from, char to, char aux) {
+    if (n == 0) return;
+    hanoi(n - 1, from, aux, to);
+    printf("Move disk %d from %c to %c\\n", n, from, to);
+    hanoi(n - 1, aux, to, from);
+}`,
     cpp: `// C++ Tower of Hanoi
 #include <iostream>
 using namespace std;
@@ -297,10 +362,7 @@ def solve_hanoi(n, source, target, auxiliary):
     solve_hanoi(n - 1, auxiliary, target, source)`,
     javascript: `// JavaScript Tower of Hanoi
 function solveHanoi(n, from, to, aux, moves = []) {
-  if (n === 1) {
-    moves.push({ disk: 1, from, to });
-    return moves;
-  }
+  if (n === 1) { moves.push({ disk: 1, from, to }); return moves; }
   solveHanoi(n - 1, from, aux, to, moves);
   moves.push({ disk: n, from, to });
   solveHanoi(n - 1, aux, to, from, moves);
@@ -310,10 +372,31 @@ function solveHanoi(n, from, to, aux, moves = []) {
 
   queue_core: {
     title: "The Queue (FIFO) Operations",
-    cpp: `// C++ Linear Queue Implementation
-#include <iostream>
-using namespace std;
+    c: `/* Pure C99 Queue Implementation (FIFO) */
+#include <stdio.h>
+#define CAPACITY 7
 
+typedef struct {
+    int items[CAPACITY];
+    int count;
+} Queue;
+
+void queue_init(Queue *q) { q->count = 0; }
+
+int queue_enqueue(Queue *q, int val) {
+    if (q->count >= CAPACITY) return 0; /* Overflow */
+    for (int i = q->count; i > 0; i--) q->items[i] = q->items[i - 1];
+    q->items[0] = val;
+    q->count++;
+    return 1;
+}
+
+int queue_dequeue(Queue *q, int *out) {
+    if (q->count <= 0) return 0; /* Underflow */
+    *out = q->items[--q->count];
+    return 1;
+}`,
+    cpp: `// C++ Linear Queue Implementation
 #define CAPACITY 7
 
 class Queue {
@@ -321,23 +404,15 @@ class Queue {
     int front, rear, count;
 public:
     Queue() : front(0), rear(0), count(0) {}
-
     bool enqueue(int x) {
-        if (count == CAPACITY) {
-            cout << "Queue Overflow!\\n";
-            return false;
-        }
+        if (count == CAPACITY) return false;
         arr[rear] = x;
         rear = (rear + 1) % CAPACITY;
         count++;
         return true;
     }
-
     int dequeue() {
-        if (count == 0) {
-            cout << "Queue Underflow!\\n";
-            return -1;
-        }
+        if (count == 0) return -1;
         int val = arr[front];
         front = (front + 1) % CAPACITY;
         count--;
@@ -349,55 +424,60 @@ class Queue:
     def __init__(self, capacity=7):
         self.items = []
         self.capacity = capacity
-
     def enqueue(self, item):
-        if len(self.items) >= self.capacity:
-            raise OverflowError("Queue Overflow")
+        if len(self.items) >= self.capacity: raise OverflowError("Queue Overflow")
         self.items.append(item)
-
     def dequeue(self):
-        if not self.items:
-            raise IndexError("Queue Underflow")
-        return self.items.pop(0)
-
-    def front(self):
-        return self.items[0] if self.items else None
-
-    def rear(self):
-        return self.items[-1] if self.items else None`,
+        if not self.items: raise IndexError("Queue Underflow")
+        return self.items.pop(0)`,
     javascript: `// JavaScript Queue (FIFO)
 class Queue {
-  constructor(capacity = 7) {
-    this.items = [];
-    this.capacity = capacity;
-  }
-
+  constructor(capacity = 7) { this.items = []; this.capacity = capacity; }
   enqueue(val) {
-    if (this.items.length >= this.capacity) {
-      throw new Error("Queue Overflow");
-    }
+    if (this.items.length >= this.capacity) throw new Error("Queue Overflow");
     this.items.push(val);
   }
-
   dequeue() {
-    if (this.isEmpty()) {
-      throw new Error("Queue Underflow");
-    }
+    if (!this.items.length) throw new Error("Queue Underflow");
     return this.items.shift();
-  }
-
-  isEmpty() {
-    return this.items.length === 0;
   }
 }`
   },
 
   linked_list: {
     title: "Singly Linked List",
-    cpp: `// C++ Singly Linked List
-#include <iostream>
-using namespace std;
+    c: `/* Pure C99 Singly Linked List (malloc / free) */
+#include <stdlib.h>
 
+typedef struct LLNode {
+    int data;
+    struct LLNode *next;
+} LLNode;
+
+void insert_head(LLNode **head, int val) {
+    LLNode *node = (LLNode *)malloc(sizeof(LLNode));
+    node->data = val;
+    node->next = *head;
+    *head = node;
+}
+
+void insert_tail(LLNode **head, int val) {
+    LLNode *node = (LLNode *)malloc(sizeof(LLNode));
+    node->data = val;
+    node->next = NULL;
+    if (!*head) { *head = node; return; }
+    LLNode *curr = *head;
+    while (curr->next) curr = curr->next;
+    curr->next = node;
+}
+
+void delete_head(LLNode **head) {
+    if (!*head) return;
+    LLNode *tmp = *head;
+    *head = tmp->next;
+    free(tmp);
+}`,
+    cpp: `// C++ Singly Linked List
 struct Node {
     int data;
     Node* next;
@@ -405,39 +485,19 @@ struct Node {
 };
 
 class LinkedList {
-    Node* head;
+    Node* head = nullptr;
 public:
-    LinkedList() : head(nullptr) {}
-
     void insertHead(int val) {
-        Node* newNode = new Node(val);
-        newNode->next = head;
-        head = newNode;
+        Node* n = new Node(val);
+        n->next = head;
+        head = n;
     }
-
     void insertTail(int val) {
-        Node* newNode = new Node(val);
-        if (!head) { head = newNode; return; }
+        Node* n = new Node(val);
+        if (!head) { head = n; return; }
         Node* curr = head;
         while (curr->next) curr = curr->next;
-        curr->next = newNode;
-    }
-
-    void deleteNode(int val) {
-        if (!head) return;
-        if (head->data == val) {
-            Node* temp = head;
-            head = head->next;
-            delete temp;
-            return;
-        }
-        Node* curr = head;
-        while (curr->next && curr->next->data != val) curr = curr->next;
-        if (curr->next) {
-            Node* temp = curr->next;
-            curr->next = curr->next->next;
-            delete temp;
-        }
+        curr->next = n;
     }
 };`,
     python: `# Python Singly Linked List
@@ -447,67 +507,29 @@ class Node:
         self.next = None
 
 class LinkedList:
-    def __init__(self):
-        self.head = None
-
+    def __init__(self): self.head = None
     def insert_head(self, data):
-        new_node = Node(data)
-        new_node.next = self.head
-        self.head = new_node
-
+        n = Node(data); n.next = self.head; self.head = n
     def insert_tail(self, data):
-        new_node = Node(data)
-        if not self.head:
-            self.head = new_node
-            return
+        n = Node(data)
+        if not self.head: self.head = n; return
         curr = self.head
-        while curr.next:
-            curr = curr.next
-        curr.next = new_node
-
-    def traverse(self):
-        curr = self.head
-        while curr:
-            print(curr.data, end=" -> ")
-            curr = curr.next
-        print("NULL")`,
+        while curr.next: curr = curr.next
+        curr.next = n`,
     javascript: `// JavaScript Singly Linked List
 class Node {
-  constructor(data) {
-    this.data = data;
-    this.next = null;
-  }
+  constructor(data) { this.data = data; this.next = null; }
 }
-
 class LinkedList {
-  constructor() {
-    this.head = null;
-  }
-
-  insertHead(data) {
-    const node = new Node(data);
-    node.next = this.head;
-    this.head = node;
-  }
-
+  constructor() { this.head = null; }
+  insertHead(data) { const n = new Node(data); n.next = this.head; this.head = n; }
   insertTail(data) {
-    const node = new Node(data);
-    if (!this.head) {
-      this.head = node;
-      return;
-    }
+    const n = new Node(data);
+    if (!this.head) { this.head = n; return; }
     let curr = this.head;
     while (curr.next) curr = curr.next;
-    curr.next = node;
-  }
-
-  deleteHead() {
-    if (!this.head) return null;
-    const val = this.head.data;
-    this.head = this.head.next;
-    return val;
+    curr.next = n;
   }
 }`
   }
 };
-

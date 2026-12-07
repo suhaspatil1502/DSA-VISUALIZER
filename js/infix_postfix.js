@@ -1,6 +1,6 @@
 /**
  * Sub-Option 1.2: Infix to Postfix Conversion (Shunting-Yard)
- * Split-screen visualizer: Input stream, Operator stack, Output tape, Precedence HUD
+ * Powered by Native C Backend (/api/infix-to-postfix) with client fallback
  */
 
 class InfixPostfixVisualizer {
@@ -18,7 +18,7 @@ class InfixPostfixVisualizer {
     this.ruleBadgeEl = null;
   }
 
-  mount() {
+  async mount() {
     this.inputTokensEl = document.getElementById('infix-input-tokens');
     this.opStackEl = document.getElementById('infix-op-stack');
     this.outputBoardEl = document.getElementById('infix-output-board');
@@ -29,15 +29,15 @@ class InfixPostfixVisualizer {
       inputField.value = this.expression;
     }
 
-    this.parseAndBuildSteps();
+    await this.parseAndBuildSteps();
     this.renderStep(0);
   }
 
-  setExpression(expr) {
+  async setExpression(expr) {
     if (!expr || !expr.trim()) return;
     this.expression = expr.replace(/\s+/g, '');
     this.stopAutoPlay();
-    this.parseAndBuildSteps();
+    await this.parseAndBuildSteps();
     this.renderStep(0);
     window.app.showToast(`Expression loaded: ${this.expression}`, 'info');
   }
@@ -49,13 +49,21 @@ class InfixPostfixVisualizer {
     return 0;
   }
 
-  parseAndBuildSteps() {
+  async parseAndBuildSteps() {
+    const res = await window.cApi.post('/api/infix-to-postfix', { expression: this.expression });
+    if (res && res.ok && Array.isArray(res.steps)) {
+      this.expression = res.expression || this.expression;
+      this.steps = res.steps;
+      this.currentStepIdx = 0;
+      return;
+    }
+
+    // Fallback: client-side Shunting-Yard
     this.steps = [];
     const tokens = this.expression.split('');
     const stack = [];
     const output = [];
 
-    // Step 0: Initial state
     this.steps.push({
       scannedIdx: -1,
       token: null,
@@ -69,32 +77,29 @@ class InfixPostfixVisualizer {
       const token = tokens[i];
 
       if (/[a-zA-Z0-9]/.test(token)) {
-        // Operand directly to output
         output.push(token);
         this.steps.push({
           scannedIdx: i,
-          token: token,
+          token,
           stack: [...stack],
           output: [...output],
           narration: `Operand <strong>'${token}'</strong> encountered. Appending directly to output buffer.`,
-          rule: `OPERAND → OUTPUT`
+          rule: `OPERAND -> OUTPUT`
         });
       } else if (token === '(') {
-        // Left parenthesis pushed to stack
         stack.push(token);
         this.steps.push({
           scannedIdx: i,
-          token: token,
+          token,
           stack: [...stack],
           output: [...output],
           narration: `Open bracket <strong>'('</strong> encountered. Pushing onto operator stack.`,
           rule: `PUSH '(' TO STACK`
         });
       } else if (token === ')') {
-        // Right parenthesis: pop until '('
         this.steps.push({
           scannedIdx: i,
-          token: token,
+          token,
           stack: [...stack],
           output: [...output],
           narration: `Closing bracket <strong>')'</strong> found. Unwinding stack until matching '('.`,
@@ -106,18 +111,18 @@ class InfixPostfixVisualizer {
           output.push(popped);
           this.steps.push({
             scannedIdx: i,
-            token: token,
+            token,
             stack: [...stack],
             output: [...output],
             narration: `Popped operator <strong>'${popped}'</strong> from stack to output.`,
-            rule: `POP '${popped}' → OUTPUT`
+            rule: `POP '${popped}' -> OUTPUT`
           });
         }
         if (stack.length > 0 && stack[stack.length - 1] === '(') {
-          stack.pop(); // Discard '('
+          stack.pop();
           this.steps.push({
             scannedIdx: i,
-            token: token,
+            token,
             stack: [...stack],
             output: [...output],
             narration: `Matched and discarded <strong>'('</strong> from stack.`,
@@ -125,9 +130,7 @@ class InfixPostfixVisualizer {
           });
         }
       } else {
-        // Operator: check precedence
         const curPrec = this.getPrecedence(token);
-
         while (
           stack.length > 0 &&
           stack[stack.length - 1] !== '(' &&
@@ -137,18 +140,17 @@ class InfixPostfixVisualizer {
           output.push(popped);
           this.steps.push({
             scannedIdx: i,
-            token: token,
+            token,
             stack: [...stack],
             output: [...output],
             narration: `Top operator <strong>'${popped}'</strong> has precedence >= <strong>'${token}'</strong>. Popping to output.`,
             rule: `POP PRECEDENCE >=`
           });
         }
-
         stack.push(token);
         this.steps.push({
           scannedIdx: i,
-          token: token,
+          token,
           stack: [...stack],
           output: [...output],
           narration: `Pushing operator <strong>'${token}'</strong> (Precedence: ${curPrec}) to stack.`,
@@ -157,7 +159,6 @@ class InfixPostfixVisualizer {
       }
     }
 
-    // Flush remaining stack
     while (stack.length > 0) {
       const popped = stack.pop();
       output.push(popped);
@@ -171,7 +172,6 @@ class InfixPostfixVisualizer {
       });
     }
 
-    // Completion step
     this.steps.push({
       scannedIdx: tokens.length,
       token: null,
@@ -189,7 +189,6 @@ class InfixPostfixVisualizer {
     this.currentStepIdx = idx;
     const step = this.steps[idx];
 
-    // 1. Render Input Tokens Tape
     if (this.inputTokensEl) {
       this.inputTokensEl.innerHTML = '';
       const tokens = this.expression.split('');
@@ -206,10 +205,9 @@ class InfixPostfixVisualizer {
       });
     }
 
-    // 2. Render Operator Stack
     if (this.opStackEl) {
       this.opStackEl.innerHTML = '';
-      step.stack.forEach((op, i) => {
+      step.stack.forEach((op) => {
         const pill = document.createElement('div');
         pill.className = 'token-pill operator';
         pill.style.width = '100%';
@@ -227,7 +225,6 @@ class InfixPostfixVisualizer {
       }
     }
 
-    // 3. Render Output Postfix Tape
     if (this.outputBoardEl) {
       this.outputBoardEl.innerHTML = '';
       step.output.forEach((char) => {
@@ -247,7 +244,6 @@ class InfixPostfixVisualizer {
       }
     }
 
-    // 4. Rule Badge & Narration
     if (this.ruleBadgeEl) {
       this.ruleBadgeEl.textContent = step.rule;
     }
@@ -280,11 +276,8 @@ class InfixPostfixVisualizer {
   }
 
   toggleAutoPlay() {
-    if (this.isPlaying) {
-      this.stopAutoPlay();
-    } else {
-      this.startAutoPlay();
-    }
+    if (this.isPlaying) this.stopAutoPlay();
+    else this.startAutoPlay();
   }
 
   startAutoPlay() {
@@ -317,4 +310,3 @@ class InfixPostfixVisualizer {
 }
 
 window.infixPostfix = new InfixPostfixVisualizer();
-

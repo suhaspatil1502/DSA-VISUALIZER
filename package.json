@@ -1,15 +1,17 @@
 {
   "name": "premium-dsa-visualizer",
-  "version": "1.0.0",
-  "description": "High-fidelity interactive Data Structures & Algorithms visualizer with modern creative agency UI/UX.",
-  "main": "execution/serve.js",
+  "version": "2.0.0",
+  "description": "High-fidelity interactive Data Structures & Algorithms visualizer powered by a native C99 HTTP backend server.",
+  "main": "backend/server.c",
   "scripts": {
-    "start": "node execution/serve.js",
-    "test": "node execution/test_algorithms.js && node execution/verify_assets.js",
+    "build:c": "gcc -O2 -Wall -Wextra -std=c99 backend/server.c backend/dsa_stack.c backend/dsa_queue_ll.c -o backend/dsa_server.exe -lws2_32 -lm",
+    "start": "backend\\dsa_server.exe",
+    "test": "node execution/verify_assets.js && node execution/test_c_backend.js",
     "deploy": "node execution/publish.js",
     "publish:surge": "npx surge . dsa-interactive-visualizer.surge.sh"
   },
   "keywords": [
+    "c",
     "dsa",
     "visualizer",
     "stack",

@@ -46,6 +46,12 @@
 
       <!-- Nav Actions -->
       <div class="nav-actions">
+        <!-- Native C Backend Status Indicator -->
+        <div id="backend-status-badge" class="backend-pill" title="Backend Status">
+          <span class="backend-dot"></span>
+          <span>C BACKEND</span>
+        </div>
+
         <!-- Speed Control -->
         <div class="speed-selector" title="Animation Playback Speed">
           <span id="speed-val-display">1.0x</span>
@@ -187,8 +193,8 @@
             <div class="control-form-group">
               <div class="panel-header-label">Sample Presets</div>
               <div class="presets-row">
-                <span class="preset-chip" onclick="window.stackCore.clear(); [10, 25, 40].forEach(v => window.stackCore.push(v))">Load [10, 25, 40]</span>
-                <span class="preset-chip" onclick="window.stackCore.clear(); [7, 14, 21, 28, 35].forEach(v => window.stackCore.push(v))">Load 5 Multiples</span>
+                <span class="preset-chip" onclick="window.stackCore.loadPreset([10, 25, 40])">Load [10, 25, 40]</span>
+                <span class="preset-chip" onclick="window.stackCore.loadPreset([7, 14, 21, 28, 35])">Load 5 Multiples</span>
               </div>
             </div>
           </div>
@@ -690,8 +696,8 @@
             <div class="control-form-group">
               <div class="panel-header-label">Sample Presets</div>
               <div class="presets-row">
-                <span class="preset-chip" onclick="window.queueVisualizer.clear(); [12, 24, 36].forEach(v => window.queueVisualizer.enqueue(v))">Load [12, 24, 36]</span>
-                <span class="preset-chip" onclick="window.queueVisualizer.clear(); [10, 20, 30, 40, 50].forEach(v => window.queueVisualizer.enqueue(v))">Load 5 Multiples</span>
+                <span class="preset-chip" onclick="window.queueVisualizer.loadPreset([12, 24, 36])">Load [12, 24, 36]</span>
+                <span class="preset-chip" onclick="window.queueVisualizer.loadPreset([10, 20, 30, 40, 50])">Load 5 Multiples</span>
               </div>
             </div>
           </div>
@@ -842,7 +848,8 @@
         </div>
         <div style="display:flex; align-items:center; gap:12px;">
           <div class="modal-tabs">
-            <button class="modal-tab-btn active" data-lang="cpp">C++</button>
+            <button class="modal-tab-btn active" data-lang="c">C</button>
+            <button class="modal-tab-btn" data-lang="cpp">C++</button>
             <button class="modal-tab-btn" data-lang="python">Python</button>
             <button class="modal-tab-btn" data-lang="javascript">JavaScript</button>
           </div>
@@ -914,15 +921,15 @@
           </p>
         </div>
 
-        <!-- Option 4: Local Server -->
+        <!-- Option 4: Local C Backend Server -->
         <div style="background:var(--canvas-card); border:1px solid var(--canvas-border); border-radius:var(--radius-md); padding:16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong style="color:#fff; font-size:14px;">4. Local Production HTTP Server</strong>
-            <span class="subnav-badge">PORT 3000</span>
+            <strong style="color:#fff; font-size:14px;">4. Local Native C99 Backend Server</strong>
+            <span class="subnav-badge" style="background:var(--color-success); color:#fff;">C BACKEND :3000</span>
           </div>
           <div style="display:flex; align-items:center; gap:8px; background:#080A10; padding:8px 12px; border-radius:var(--radius-sm); border:1px solid rgba(255,255,255,0.06);">
-            <code class="mono" style="color:var(--accent-purple-light); font-size:12px; flex:1;">node execution/serve.js</code>
-            <button class="preset-chip" onclick="navigator.clipboard.writeText('node execution/serve.js'); window.app.showToast('Command copied to clipboard!', 'success');">Copy</button>
+            <code class="mono" style="color:var(--accent-purple-light); font-size:12px; flex:1;">.\backend\dsa_server.exe</code>
+            <button class="preset-chip" onclick="navigator.clipboard.writeText('.\\backend\\dsa_server.exe'); window.app.showToast('Command copied to clipboard!', 'success');">Copy</button>
           </div>
         </div>
       </div>
@@ -930,6 +937,7 @@
   </div>
 
   <!-- JavaScript Modules -->
+  <script src="js/api.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/code_snippets.js"></script>
   <script src="js/stack_core.js"></script>

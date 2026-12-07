@@ -4,7 +4,7 @@
   "description": "High-fidelity interactive Data Structures & Algorithms visualizer powered by a native C99 HTTP backend server.",
   "main": "backend/server.c",
   "scripts": {
-    "build:c": "gcc -O2 -Wall -Wextra -std=c99 backend/server.c backend/dsa_stack.c backend/dsa_queue_ll.c -o backend/dsa_server.exe -lws2_32 -lm",
+    "build:c": "gcc -O2 -Wall -Wextra -std=c99 backend/server.c backend/dsa_stack.c backend/dsa_queue_ll.c backend/dsa_sparse_csll.c backend/dsa_trees_graph.c -o backend/dsa_server.exe -lws2_32 -lm",
     "start": "backend\\dsa_server.exe",
     "test": "node execution/verify_assets.js && node execution/test_c_backend.js",
     "deploy": "node execution/publish.js",

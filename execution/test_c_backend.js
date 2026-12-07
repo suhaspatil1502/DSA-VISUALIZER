@@ -206,9 +206,185 @@ async function runTests() {
 
     r = await request('POST', '/api/ll/delete-tail');
     assert.strictEqual(JSON.parse(r.body).value, 99);
-    console.log('✓ Module 3: C Linked List (real malloc/free & heap addrs) passed');
+    console.log('✓ Module 4: C Linked List (real malloc/free & heap addrs) passed');
 
-    console.log('\n🎉 ALL NATIVE C BACKEND INTEGRATION TESTS PASSED!');
+    // 11. Module 5: Sparse Matrix (Triplet + Fast Transpose + Search)
+    await request('POST', '/api/sparse/preset', { preset: 1 });
+    r = await request('GET', '/api/sparse');
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.rows, 4);
+    assert.strictEqual(json.cols, 5);
+    assert.strictEqual(json.nonZero, 5);
+
+    r = await request('POST', '/api/sparse/set', { row: 1, col: 0, value: 33 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, true);
+    assert.strictEqual(json.nonZero, 6);
+
+    r = await request('POST', '/api/sparse/transpose');
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.rows, 5);
+    assert.strictEqual(json.cols, 4);
+    assert.strictEqual(json.grid[0][1], 33);
+
+    r = await request('POST', '/api/sparse/search', { value: 33 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.matches.length, 1);
+    assert.strictEqual(json.matches[0].row, 0);
+    assert.strictEqual(json.matches[0].col, 1);
+    console.log('✓ Module 5: C Sparse Matrix (Triplet & Fast Transpose) passed');
+
+    // 12. Module 6: Circular Singly Linked List (CSLL)
+    r = await request('POST', '/api/csll/reset');
+    json = JSON.parse(r.body);
+    assert.deepStrictEqual(json.nodes.map((n) => n.data), [10, 20, 30]);
+    assert.strictEqual(json.tailNextAddr, json.headAddr);
+
+    r = await request('POST', '/api/csll/insert-head', { value: 5 });
+    json = JSON.parse(r.body);
+    assert.deepStrictEqual(json.nodes.map((n) => n.data), [5, 10, 20, 30]);
+    assert.strictEqual(json.tailNextAddr, json.headAddr);
+
+    r = await request('POST', '/api/csll/insert-tail', { value: 40 });
+    json = JSON.parse(r.body);
+    assert.deepStrictEqual(json.nodes.map((n) => n.data), [5, 10, 20, 30, 40]);
+    assert.strictEqual(json.tailNextAddr, json.headAddr);
+
+    r = await request('POST', '/api/csll/insert-at', { value: 15, index: 2 });
+    json = JSON.parse(r.body);
+    assert.deepStrictEqual(json.nodes.map((n) => n.data), [5, 10, 15, 20, 30, 40]);
+
+    r = await request('POST', '/api/csll/search', { value: 30 });
+    assert.strictEqual(JSON.parse(r.body).index, 4);
+
+    await request('POST', '/api/csll/delete-value', { value: 15 });
+    await request('POST', '/api/csll/delete-head');
+    r = await request('POST', '/api/csll/delete-tail');
+    json = JSON.parse(r.body);
+    assert.deepStrictEqual(json.nodes.map((n) => n.data), [10, 20, 30]);
+    assert.strictEqual(json.tailNextAddr, json.headAddr);
+    console.log('✓ Module 6: C Circular Singly Linked List (tail->next == head) passed');
+
+    // 13. Module 7: Graph Traversal (BFS & DFS)
+    await request('POST', '/api/graph/preset', { preset: 1 });
+    r = await request('GET', '/api/graph');
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.vertexCount, 7);
+
+    r = await request('POST', '/api/graph/bfs', { start: 0 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.algorithm, 'BFS');
+    assert.deepStrictEqual(json.order, [0, 1, 2, 3, 4, 5, 6]);
+
+    r = await request('POST', '/api/graph/dfs', { start: 0 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.algorithm, 'DFS');
+    assert.strictEqual(json.order.length, 7);
+    assert.strictEqual(json.order[0], 0);
+
+    r = await request('POST', '/api/graph/edge', { u: 0, v: 6, add: 1 });
+    assert.strictEqual(JSON.parse(r.body).ok, true);
+    console.log('✓ Module 7: C Graph Traversal (BFS & DFS) passed');
+
+    // 14. Module 8: Binary Tree (BT)
+    await request('POST', '/api/bt/reset');
+    r = await request('POST', '/api/bt/insert', { value: 80 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.count, 8);
+
+    r = await request('POST', '/api/bt/traverse', { order: 'levelorder' });
+    json = JSON.parse(r.body);
+    assert.deepStrictEqual(json.sequence, [10, 20, 30, 40, 50, 60, 70, 80]);
+
+    r = await request('POST', '/api/bt/delete', { value: 20 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, true);
+    assert.strictEqual(json.count, 7);
+    console.log('✓ Module 8: C Binary Tree (insert/delete/traverse) passed');
+
+    // 15. Module 9: Binary Search Tree (BST)
+    await request('POST', '/api/bst/reset');
+    r = await request('POST', '/api/bst/traverse', { order: 'inorder' });
+    assert.deepStrictEqual(JSON.parse(r.body).sequence, [20, 30, 40, 50, 60, 70, 80]);
+
+    r = await request('POST', '/api/bst/insert', { value: 45 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, true);
+    assert.deepStrictEqual(json.path, [50, 30, 40]);
+
+    r = await request('POST', '/api/bst/search', { value: 45 });
+    assert.strictEqual(JSON.parse(r.body).found, true);
+
+    r = await request('GET', '/api/bst/minmax');
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.min, 20);
+    assert.strictEqual(json.max, 80);
+
+    // Delete 2-child root (50), 1-child (40), and leaf (20)
+    assert.strictEqual(JSON.parse((await request('POST', '/api/bst/delete', { value: 50 })).body).ok, true);
+    assert.strictEqual(JSON.parse((await request('POST', '/api/bst/delete', { value: 40 })).body).ok, true);
+    assert.strictEqual(JSON.parse((await request('POST', '/api/bst/delete', { value: 20 })).body).ok, true);
+    r = await request('POST', '/api/bst/traverse', { order: 'inorder' });
+    assert.deepStrictEqual(JSON.parse(r.body).sequence, [30, 45, 60, 70, 80]);
+    console.log('✓ Module 9: C Binary Search Tree (insert/search/minmax/3-case delete) passed');
+
+    // 16. Module 10: AVL Self-Balancing Tree (LL, RR, LR, RL + Delete)
+    function verifyAvlInvariant(node) {
+      if (!node) return;
+      assert.ok(Math.abs(node.bf) <= 1, `AVL invariant violated at ${node.data}: bf=${node.bf}`);
+      verifyAvlInvariant(node.left);
+      verifyAvlInvariant(node.right);
+    }
+
+    // RR Rotation: [10, 20, 30] -> root 20
+    await request('POST', '/api/avl/clear');
+    await request('POST', '/api/avl/insert', { value: 10 });
+    await request('POST', '/api/avl/insert', { value: 20 });
+    r = await request('POST', '/api/avl/insert', { value: 30 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.rotation, 'RR');
+    assert.strictEqual(json.tree.data, 20);
+    verifyAvlInvariant(json.tree);
+
+    // LL Rotation: [30, 20, 10] -> root 20
+    await request('POST', '/api/avl/clear');
+    await request('POST', '/api/avl/insert', { value: 30 });
+    await request('POST', '/api/avl/insert', { value: 20 });
+    r = await request('POST', '/api/avl/insert', { value: 10 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.rotation, 'LL');
+    assert.strictEqual(json.tree.data, 20);
+    verifyAvlInvariant(json.tree);
+
+    // LR Rotation: [30, 10, 20] -> root 20
+    await request('POST', '/api/avl/clear');
+    await request('POST', '/api/avl/insert', { value: 30 });
+    await request('POST', '/api/avl/insert', { value: 10 });
+    r = await request('POST', '/api/avl/insert', { value: 20 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.rotation, 'LR');
+    assert.strictEqual(json.tree.data, 20);
+    verifyAvlInvariant(json.tree);
+
+    // RL Rotation: [10, 30, 20] -> root 20
+    await request('POST', '/api/avl/clear');
+    await request('POST', '/api/avl/insert', { value: 10 });
+    await request('POST', '/api/avl/insert', { value: 30 });
+    r = await request('POST', '/api/avl/insert', { value: 20 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.rotation, 'RL');
+    assert.strictEqual(json.tree.data, 20);
+    verifyAvlInvariant(json.tree);
+
+    // Delete rebalancing check on default AVL
+    await request('POST', '/api/avl/reset');
+    r = await request('POST', '/api/avl/delete', { value: 40 });
+    json = JSON.parse(r.body);
+    assert.strictEqual(json.ok, true);
+    verifyAvlInvariant(json.tree);
+    console.log('✓ Module 10: C AVL Tree (LL, RR, LR, RL & delete rebalancing) passed');
+
+    console.log('\n🎉 ALL 10 SYLLABUS MODULES PASSED ON NATIVE C BACKEND!');
   } finally {
     proc.kill();
   }

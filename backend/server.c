@@ -33,10 +33,16 @@
 #define REQ_BUF_SIZE 16384
 
 /* Global in-memory C data structures */
-static Stack      g_stack;
-static Queue      g_queue;
-static LinkedList g_ll;
-static char       g_web_root[512] = ".";
+static Stack        g_stack;
+static Queue        g_queue;
+static LinkedList   g_ll;
+static SparseMatrix g_sparse;
+static CircularList g_csll;
+static Graph        g_graph;
+static BinaryTree   g_bt;
+static BST          g_bst;
+static AVLTree      g_avl;
+static char         g_web_root[512] = ".";
 
 /* =========================================================================
  * Lightweight Safe JSON Request Body Parsers
@@ -421,6 +427,286 @@ static void handle_api(sock_t client, const char *method, const char *path, cons
         ll_seed_default(&g_ll);
         ll_to_json(&g_ll, &sb, 1, NULL, "reset", 0, -1, NULL);
         send_json(client, 200, "OK", sb.data);
+    }
+
+    /* ---------------- MODULE 5: SPARSE MATRIX ---------------- */
+    else if (strcmp(path, "/api/sparse") == 0 && strcmp(method, "GET") == 0) {
+        sparse_to_json(&g_sparse, &sb, 1, "state", "Sparse matrix ready.", 0, 0);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/sparse/set") == 0 && strcmp(method, "POST") == 0) {
+        int r = 0, c = 0, val = 0;
+        if (!json_get_int(body, "row", &r) || !json_get_int(body, "col", &c) || !json_get_int(body, "value", &val)) {
+            sparse_to_json(&g_sparse, &sb, 0, "set", "Invalid row, col, or value.", 0, 0);
+        } else if (sparse_set(&g_sparse, r, c, val)) {
+            char msg[128];
+            snprintf(msg, sizeof(msg), "Set cell [%d][%d] = %d in C Sparse Matrix.", r, c, val);
+            sparse_to_json(&g_sparse, &sb, 1, "set", msg, 0, 0);
+        } else {
+            sparse_to_json(&g_sparse, &sb, 0, "set", "Row/Col out of matrix bounds.", 0, 0);
+        }
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/sparse/transpose") == 0 && strcmp(method, "POST") == 0) {
+        sparse_fast_transpose(&g_sparse);
+        sparse_to_json(&g_sparse, &sb, 1, "transpose",
+                       "Fast Transpose executed in C (O(cols + nonZero)). Dimensions swapped!", 0, 0);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/sparse/search") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0;
+        if (!json_get_int(body, "value", &val)) {
+            sparse_to_json(&g_sparse, &sb, 0, "search", "Provide an integer value to search.", 0, 0);
+        } else {
+            char msg[128];
+            snprintf(msg, sizeof(msg), "Searched Sparse Triplets for value %d.", val);
+            sparse_to_json(&g_sparse, &sb, 1, "search", msg, val, 1);
+        }
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/sparse/preset") == 0 && strcmp(method, "POST") == 0) {
+        int preset = 1;
+        json_get_int(body, "preset", &preset);
+        sparse_load_preset(&g_sparse, preset);
+        sparse_to_json(&g_sparse, &sb, 1, "preset", "Loaded sparse matrix preset in C.", 0, 0);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/sparse/clear") == 0 && strcmp(method, "POST") == 0) {
+        sparse_clear(&g_sparse);
+        sparse_to_json(&g_sparse, &sb, 1, "clear", "Sparse matrix zeroed out.", 0, 0);
+        send_json(client, 200, "OK", sb.data);
+    }
+
+    /* ---------------- MODULE 6: CIRCULAR SINGLY LINKED LIST ---------------- */
+    else if (strcmp(path, "/api/csll") == 0 && strcmp(method, "GET") == 0) {
+        csll_to_json(&g_csll, &sb, 1, NULL, "state", 0, -1, NULL);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/csll/insert-head") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0;
+        if (!json_get_int(body, "value", &val)) val = (rand() % 90) + 10;
+        char addr[32] = "";
+        if (csll_insert_head(&g_csll, val, addr, sizeof(addr))) {
+            csll_to_json(&g_csll, &sb, 1, NULL, "insert_head", val, 0, addr);
+        } else {
+            csll_to_json(&g_csll, &sb, 0, "OVERFLOW", "insert_head", val, -1, NULL);
+        }
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/csll/insert-tail") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0;
+        if (!json_get_int(body, "value", &val)) val = (rand() % 90) + 10;
+        char addr[32] = "";
+        if (csll_insert_tail(&g_csll, val, addr, sizeof(addr))) {
+            csll_to_json(&g_csll, &sb, 1, NULL, "insert_tail", val, g_csll.length - 1, addr);
+        } else {
+            csll_to_json(&g_csll, &sb, 0, "OVERFLOW", "insert_tail", val, -1, NULL);
+        }
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/csll/insert-at") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0, idx = 0;
+        if (!json_get_int(body, "value", &val)) val = (rand() % 90) + 10;
+        if (!json_get_int(body, "index", &idx)) {
+            csll_to_json(&g_csll, &sb, 0, "INVALID_INDEX", "insert_at", val, -1, NULL);
+            send_json(client, 200, "OK", sb.data);
+            sb_free(&sb);
+            return;
+        }
+        char addr[32] = "";
+        int rc = csll_insert_at(&g_csll, val, idx, addr, sizeof(addr));
+        if (rc == 1) csll_to_json(&g_csll, &sb, 1, NULL, "insert_at", val, idx, addr);
+        else if (rc == -2) csll_to_json(&g_csll, &sb, 0, "OVERFLOW", "insert_at", val, idx, NULL);
+        else csll_to_json(&g_csll, &sb, 0, "INVALID_INDEX", "insert_at", val, idx, NULL);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/csll/delete-head") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0;
+        if (csll_delete_head(&g_csll, &val)) csll_to_json(&g_csll, &sb, 1, NULL, "delete_head", val, 0, NULL);
+        else csll_to_json(&g_csll, &sb, 0, "UNDERFLOW", "delete_head", 0, -1, NULL);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/csll/delete-tail") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0;
+        int removed_idx = g_csll.length - 1;
+        if (csll_delete_tail(&g_csll, &val)) csll_to_json(&g_csll, &sb, 1, NULL, "delete_tail", val, removed_idx, NULL);
+        else csll_to_json(&g_csll, &sb, 0, "UNDERFLOW", "delete_tail", 0, -1, NULL);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/csll/delete-value") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0, idx = -1;
+        if (!json_get_int(body, "value", &val)) {
+            csll_to_json(&g_csll, &sb, 0, "INVALID_VALUE", "delete_value", 0, -1, NULL);
+        } else {
+            int rc = csll_delete_value(&g_csll, val, &idx);
+            if (rc == 1) csll_to_json(&g_csll, &sb, 1, NULL, "delete_value", val, idx, NULL);
+            else if (rc == -1) csll_to_json(&g_csll, &sb, 0, "UNDERFLOW", "delete_value", val, -1, NULL);
+            else csll_to_json(&g_csll, &sb, 0, "NOT_FOUND", "delete_value", val, -1, NULL);
+        }
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/csll/traverse") == 0) {
+        csll_to_json(&g_csll, &sb, g_csll.length > 0, g_csll.length > 0 ? NULL : "UNDERFLOW",
+                     "traverse", 0, -1, NULL);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/csll/search") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0, idx = -1;
+        char addr[32] = "";
+        if (!json_get_int(body, "value", &val)) csll_to_json(&g_csll, &sb, 0, "INVALID_VALUE", "search", 0, -1, NULL);
+        else if (csll_search(&g_csll, val, &idx, addr, sizeof(addr))) csll_to_json(&g_csll, &sb, 1, NULL, "search", val, idx, addr);
+        else csll_to_json(&g_csll, &sb, 0, "NOT_FOUND", "search", val, -1, NULL);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/csll/reset") == 0 && strcmp(method, "POST") == 0) {
+        csll_seed_default(&g_csll);
+        csll_to_json(&g_csll, &sb, 1, NULL, "reset", 0, -1, NULL);
+        send_json(client, 200, "OK", sb.data);
+    }
+
+    /* ---------------- MODULE 7: GRAPH TRAVERSAL (BFS / DFS) ---------------- */
+    else if (strcmp(path, "/api/graph") == 0 && strcmp(method, "GET") == 0) {
+        graph_to_json(&g_graph, &sb, 1, "state", "Graph loaded.");
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/graph/edge") == 0 && strcmp(method, "POST") == 0) {
+        int u = 0, v = 0, add = 1;
+        if (!json_get_int(body, "u", &u) || !json_get_int(body, "v", &v)) {
+            graph_to_json(&g_graph, &sb, 0, "edge", "Invalid vertex indices.");
+        } else {
+            json_get_int(body, "add", &add);
+            if (graph_toggle_edge(&g_graph, u, v, add)) {
+                graph_to_json(&g_graph, &sb, 1, "edge", add ? "Edge added in C adjacency matrix." : "Edge removed.");
+            } else {
+                graph_to_json(&g_graph, &sb, 0, "edge", "Invalid vertices or self-loop.");
+            }
+        }
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/graph/preset") == 0 && strcmp(method, "POST") == 0) {
+        int preset = 1;
+        json_get_int(body, "preset", &preset);
+        graph_load_preset(&g_graph, preset);
+        graph_to_json(&g_graph, &sb, 1, "preset", "Graph preset loaded.");
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/graph/bfs") == 0 && strcmp(method, "POST") == 0) {
+        int start = 0;
+        json_get_int(body, "start", &start);
+        graph_bfs_json(&g_graph, start, &sb);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/graph/dfs") == 0 && strcmp(method, "POST") == 0) {
+        int start = 0;
+        json_get_int(body, "start", &start);
+        graph_dfs_json(&g_graph, start, &sb);
+        send_json(client, 200, "OK", sb.data);
+    }
+
+    /* ---------------- MODULE 8: BINARY TREE (BT) ---------------- */
+    else if (strcmp(path, "/api/bt") == 0 && strcmp(method, "GET") == 0) {
+        bt_to_json(&g_bt, &sb, 1, NULL, "state", "Binary Tree ready.");
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/bt/insert") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0;
+        if (!json_get_int(body, "value", &val)) val = (rand() % 90) + 10;
+        if (bt_insert(&g_bt, val)) {
+            char msg[128];
+            snprintf(msg, sizeof(msg), "Inserted %d in level-order via C queue.", val);
+            bt_to_json(&g_bt, &sb, 1, NULL, "insert", msg);
+        } else {
+            bt_to_json(&g_bt, &sb, 0, "OVERFLOW", "insert", "Binary Tree max capacity (15) reached.");
+        }
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/bt/delete") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0;
+        if (!json_get_int(body, "value", &val)) {
+            bt_to_json(&g_bt, &sb, 0, "INVALID_VALUE", "delete", "Provide a value to delete.");
+        } else {
+            int rc = bt_delete(&g_bt, val);
+            if (rc == 1) bt_to_json(&g_bt, &sb, 1, NULL, "delete", "Deleted node by deepest-rightmost replacement.");
+            else if (rc == -1) bt_to_json(&g_bt, &sb, 0, "UNDERFLOW", "delete", "Binary Tree is empty.");
+            else bt_to_json(&g_bt, &sb, 0, "NOT_FOUND", "delete", "Value not found in Binary Tree.");
+        }
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/bt/traverse") == 0 && strcmp(method, "POST") == 0) {
+        char order[32] = "inorder";
+        json_get_string(body, "order", order, sizeof(order));
+        bt_traverse_json(&g_bt, order, &sb);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/bt/reset") == 0 && strcmp(method, "POST") == 0) {
+        bt_seed_default(&g_bt);
+        bt_to_json(&g_bt, &sb, 1, NULL, "reset", "Binary Tree reset to default.");
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/bt/clear") == 0 && strcmp(method, "POST") == 0) {
+        bt_clear(&g_bt);
+        bt_to_json(&g_bt, &sb, 1, NULL, "clear", "Binary Tree cleared.");
+        send_json(client, 200, "OK", sb.data);
+    }
+
+    /* ---------------- MODULE 9: BINARY SEARCH TREE (BST) ---------------- */
+    else if (strcmp(path, "/api/bst") == 0 && strcmp(method, "GET") == 0) {
+        bst_to_json(&g_bst, &sb, 1, NULL, "state", "BST ready.");
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/bst/insert") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0;
+        if (!json_get_int(body, "value", &val)) val = (rand() % 90) + 10;
+        bst_insert_json(&g_bst, val, &sb);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/bst/search") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0;
+        if (!json_get_int(body, "value", &val)) {
+            bst_to_json(&g_bst, &sb, 0, "INVALID_VALUE", "search", "Provide a value to search.");
+        } else {
+            bst_search_json(&g_bst, val, &sb);
+        }
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/bst/delete") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0;
+        if (!json_get_int(body, "value", &val)) {
+            bst_to_json(&g_bst, &sb, 0, "INVALID_VALUE", "delete", "Provide a value to delete.");
+        } else {
+            bst_delete_json(&g_bst, val, &sb);
+        }
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/bst/traverse") == 0 && strcmp(method, "POST") == 0) {
+        char order[32] = "inorder";
+        json_get_string(body, "order", order, sizeof(order));
+        bst_traverse_json(&g_bst, order, &sb);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/bst/minmax") == 0) {
+        bst_minmax_json(&g_bst, &sb);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/bst/reset") == 0 && strcmp(method, "POST") == 0) {
+        bst_seed_default(&g_bst);
+        bst_to_json(&g_bst, &sb, 1, NULL, "reset", "BST reset to default.");
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/bst/clear") == 0 && strcmp(method, "POST") == 0) {
+        bst_clear(&g_bst);
+        bst_to_json(&g_bst, &sb, 1, NULL, "clear", "BST cleared.");
+        send_json(client, 200, "OK", sb.data);
+    }
+
+    /* ---------------- MODULE 10: AVL SELF-BALANCING TREE ---------------- */
+    else if (strcmp(path, "/api/avl") == 0 && strcmp(method, "GET") == 0) {
+        avl_to_json(&g_avl, &sb, 1, NULL, "state", "NONE", 0, "AVL Tree ready (all |BF| <= 1).");
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/avl/insert") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0;
+        if (!json_get_int(body, "value", &val)) val = (rand() % 90) + 10;
+        avl_insert_json(&g_avl, val, &sb);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/avl/delete") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0;
+        if (!json_get_int(body, "value", &val)) {
+            avl_to_json(&g_avl, &sb, 0, "INVALID_VALUE", "delete", "NONE", 0, "Provide a value to delete.");
+        } else {
+            avl_delete_json(&g_avl, val, &sb);
+        }
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/avl/search") == 0 && strcmp(method, "POST") == 0) {
+        int val = 0;
+        if (!json_get_int(body, "value", &val)) {
+            avl_to_json(&g_avl, &sb, 0, "INVALID_VALUE", "search", "NONE", 0, "Provide a value to search.");
+        } else {
+            avl_search_json(&g_avl, val, &sb);
+        }
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/avl/traverse") == 0 && strcmp(method, "POST") == 0) {
+        char order[32] = "inorder";
+        json_get_string(body, "order", order, sizeof(order));
+        avl_traverse_json(&g_avl, order, &sb);
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/avl/reset") == 0 && strcmp(method, "POST") == 0) {
+        avl_seed_default(&g_avl);
+        avl_to_json(&g_avl, &sb, 1, NULL, "reset", "NONE", 0, "AVL Tree reset to default.");
+        send_json(client, 200, "OK", sb.data);
+    } else if (strcmp(path, "/api/avl/clear") == 0 && strcmp(method, "POST") == 0) {
+        avl_clear(&g_avl);
+        avl_to_json(&g_avl, &sb, 1, NULL, "clear", "NONE", 0, "AVL Tree cleared.");
+        send_json(client, 200, "OK", sb.data);
     } else {
         sb_append(&sb, "{\"ok\":false,\"error\":\"API_ROUTE_NOT_FOUND\"}");
         send_json(client, 404, "Not Found", sb.data);
@@ -556,6 +842,16 @@ int main(int argc, char **argv) {
     queue_init(&g_queue);
     ll_init(&g_ll);
     ll_seed_default(&g_ll);
+    sparse_init(&g_sparse);
+    csll_init(&g_csll);
+    csll_seed_default(&g_csll);
+    graph_init(&g_graph);
+    bt_init(&g_bt);
+    bt_seed_default(&g_bt);
+    bst_init(&g_bst);
+    bst_seed_default(&g_bst);
+    avl_init(&g_avl);
+    avl_seed_default(&g_avl);
 
 #ifdef _WIN32
     WSADATA wsa;
@@ -615,6 +911,10 @@ int main(int argc, char **argv) {
     }
 
     ll_clear(&g_ll);
+    csll_clear(&g_csll);
+    bt_clear(&g_bt);
+    bst_clear(&g_bst);
+    avl_clear(&g_avl);
     CLOSE_SOCK(server_fd);
 #ifdef _WIN32
     WSACleanup();

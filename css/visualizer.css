@@ -668,3 +668,423 @@
   color: var(--canvas-text-muted);
 }
 
+/* ==========================================================================
+   8. SPARSE MATRIX VISUALIZER (Module 5)
+   ========================================================================== */
+.sparse-stage-split {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 22px;
+  width: 100%;
+  align-items: start;
+  padding-bottom: 42px;
+}
+
+@media (max-width: 900px) {
+  .sparse-stage-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sparse-grid-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.sparse-grid {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: rgba(10, 12, 19, 0.85);
+  border: 1px solid var(--canvas-border);
+  border-radius: var(--radius-md);
+}
+
+.sparse-cell {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: var(--canvas-text-muted);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.sparse-cell:hover {
+  border-color: var(--accent-purple);
+  transform: scale(1.06);
+}
+
+.sparse-cell .cell-coord {
+  font-size: 9px;
+  opacity: 0.45;
+  position: absolute;
+  top: 3px;
+  left: 5px;
+}
+
+.sparse-cell.nonzero {
+  background: var(--accent-gradient);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(123, 97, 255, 0.38);
+}
+
+.sparse-cell.matched {
+  background: linear-gradient(135deg, #10B981, #059669);
+  border-color: #ffffff;
+  box-shadow: 0 0 22px var(--color-success-glow);
+  transform: scale(1.08);
+}
+
+.triplet-table-card {
+  background: rgba(15, 18, 28, 0.85);
+  border: 1px solid var(--canvas-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  max-height: 330px;
+  overflow-y: auto;
+}
+
+.triplet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.triplet-table th {
+  text-align: left;
+  padding: 8px 10px;
+  color: var(--canvas-text-muted);
+  border-bottom: 1px solid var(--canvas-border);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.triplet-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  color: var(--canvas-text-dim);
+}
+
+.triplet-header-row td {
+  color: var(--accent-purple-light);
+  font-weight: 800;
+  background: rgba(123, 97, 255, 0.1);
+}
+
+.triplet-row.matched td {
+  color: #6EE7B7;
+  background: rgba(16, 185, 129, 0.12);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   9. CIRCULAR SINGLY LINKED LIST (Module 6)
+   ========================================================================== */
+.csll-stage-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 380px;
+  overflow-x: auto;
+  padding: 40px 24px 64px 24px;
+}
+
+.csll-track-box {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin: 0 auto;
+}
+
+.csll-return-svg {
+  width: 100%;
+  height: 58px;
+  overflow: visible;
+  margin-top: 8px;
+}
+
+.csll-return-path {
+  fill: none;
+  stroke: var(--accent-purple);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+  filter: drop-shadow(0 0 8px rgba(123, 97, 255, 0.55));
+}
+
+.csll-return-path.active-loop {
+  stroke: #10B981;
+  stroke-width: 3.5;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 12px rgba(16, 185, 129, 0.7));
+}
+
+.ll-tail-badge {
+  position: absolute;
+  top: -26px;
+  right: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #6EE7B7;
+  font-size: 9px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+}
+
+/* ==========================================================================
+   10. GRAPH TRAVERSAL (BFS / DFS - Module 7)
+   ========================================================================== */
+.graph-stage-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding-bottom: 48px;
+  gap: 14px;
+}
+
+.graph-svg {
+  width: 100%;
+  max-width: 680px;
+  height: 290px;
+  overflow: visible;
+}
+
+.graph-edge {
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 2.5;
+  transition: all 0.3s ease;
+}
+
+.graph-edge.active {
+  stroke: var(--accent-purple-light);
+  stroke-width: 4;
+  filter: drop-shadow(0 0 10px var(--accent-purple));
+}
+
+.graph-node circle {
+  fill: var(--canvas-card-elevated);
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 2.5;
+  transition: all 0.3s var(--ease-spring);
+}
+
+.graph-node.visited circle {
+  fill: rgba(123, 97, 255, 0.3);
+  stroke: var(--accent-purple-light);
+  filter: drop-shadow(0 0 12px rgba(123, 97, 255, 0.5));
+}
+
+.graph-node.current circle {
+  fill: var(--accent-purple);
+  stroke: #ffffff;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 20px var(--accent-purple));
+}
+
+.graph-node text {
+  fill: #ffffff;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 14px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.graph-hud-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .graph-hud-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+.graph-tape-box {
+  background: rgba(10, 12, 19, 0.85);
+  border: 1px solid var(--canvas-border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.graph-tape-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--canvas-text-muted);
+}
+
+.graph-tape-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 28px;
+  align-items: center;
+}
+
+.mini-pill {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(123, 97, 255, 0.22);
+  border: 1px solid rgba(123, 97, 255, 0.45);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mini-pill.order-pill {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #6EE7B7;
+}
+
+/* ==========================================================================
+   11. BINARY TREE / BST / AVL SVG STAGE (Modules 8, 9, 10)
+   ========================================================================== */
+.tree-stage-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding-bottom: 46px;
+  gap: 10px;
+}
+
+.tree-svg {
+  width: 100%;
+  max-width: 760px;
+  height: 360px;
+  overflow: visible;
+}
+
+.tree-edge {
+  stroke: rgba(155, 134, 255, 0.35);
+  stroke-width: 2.2;
+  transition: all 0.35s ease;
+}
+
+.tree-edge.highlighted {
+  stroke: var(--accent-purple-light);
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 8px var(--accent-purple));
+}
+
+.tree-node circle {
+  fill: var(--canvas-card-elevated);
+  stroke: rgba(123, 97, 255, 0.65);
+  stroke-width: 2.5;
+  transition: all 0.35s var(--ease-spring);
+}
+
+.tree-node.active circle {
+  fill: var(--accent-purple);
+  stroke: #ffffff;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 18px var(--accent-purple));
+}
+
+.tree-node.found circle {
+  fill: #10B981;
+  stroke: #ffffff;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 18px var(--color-success-glow));
+}
+
+.tree-node.rotated circle {
+  fill: #F59E0B;
+  stroke: #ffffff;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 20px var(--color-warning-glow));
+}
+
+.tree-node text.node-val-text {
+  fill: #ffffff;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 13px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.tree-bf-pill {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  fill: #6EE7B7;
+  text-anchor: middle;
+}
+
+.tree-bf-pill.warn {
+  fill: #FCD34D;
+}
+
+.tree-bf-bg {
+  fill: rgba(16, 185, 129, 0.16);
+  stroke: rgba(16, 185, 129, 0.45);
+  stroke-width: 1;
+}
+
+.tree-bf-bg.warn {
+  fill: rgba(245, 158, 11, 0.2);
+  stroke: rgba(245, 158, 11, 0.6);
+}
+
+.tree-output-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 14px;
+  background: rgba(10, 12, 19, 0.85);
+  border: 1px solid var(--canvas-border);
+  border-radius: var(--radius-full);
+  min-height: 38px;
+}
+
+.rotation-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #FCD34D;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+}
+

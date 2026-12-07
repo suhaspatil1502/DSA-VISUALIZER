@@ -1,6 +1,6 @@
 CC      = gcc
 CFLAGS  = -O2 -Wall -Wextra -std=c99
-SRCS    = server.c dsa_stack.c dsa_queue_ll.c
+SRCS    = server.c dsa_stack.c dsa_queue_ll.c dsa_sparse_csll.c dsa_trees_graph.c
 
 ifeq ($(OS),Windows_NT)
   TARGET  = dsa_server.exe

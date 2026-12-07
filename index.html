@@ -28,19 +28,23 @@
         <span>DSA • CORE / LABS</span>
       </div>
 
-      <!-- Main Module Tabs -->
+      <!-- Main Category Tabs -->
       <div class="nav-tabs">
-        <button class="nav-tab-btn active" data-module="stack">
-          <span class="tab-num">01</span>
-          <span>The Stack (LIFO)</span>
+        <button class="nav-tab-btn active" data-category="linear" onclick="window.app.switchModule('stack')">
+          <span class="tab-num">01–03</span>
+          <span>Linear</span>
         </button>
-        <button class="nav-tab-btn" data-module="queue">
-          <span class="tab-num">02</span>
-          <span>The Queue (FIFO)</span>
+        <button class="nav-tab-btn" data-category="linked" onclick="window.app.switchModule('linkedlist')">
+          <span class="tab-num">04–06</span>
+          <span>Linked &amp; Matrix</span>
         </button>
-        <button class="nav-tab-btn" data-module="linkedlist">
-          <span class="tab-num">03</span>
-          <span>Linked List</span>
+        <button class="nav-tab-btn" data-category="traversal" onclick="window.app.switchModule('traversal')">
+          <span class="tab-num">07</span>
+          <span>Traversal</span>
+        </button>
+        <button class="nav-tab-btn" data-category="trees" onclick="window.app.switchModule('bt')">
+          <span class="tab-num">08–10</span>
+          <span>Trees</span>
         </button>
       </div>
 
@@ -82,22 +86,36 @@
     <header class="hero-header">
       <div class="hero-titles">
         <div class="hero-subtitle">
-          <span>● Creative Agency Architecture</span>
-          <span>/ Interactive Simulator</span>
+          <span>● BAML24304 • 10 Lab Modules</span>
+          <span>/ Native C99 Simulator</span>
         </div>
         <h1 class="hero-title">Data Structures &amp; Algorithms</h1>
         <p class="hero-desc">
-          State-of-the-art interactive visualizer featuring high-fidelity dark canvas stages, fluid animations, dynamic pointers, and step-by-step mathematical algorithmic reasoning.
+          Complete 10-module interactive DSA lab visualizer powered by a native C99 backend: Stack, Tower of Hanoi, Queue, SLL, Sparse Matrix, CSLL, Graph Traversal (BFS/DFS), Binary Tree, BST &amp; AVL.
         </p>
       </div>
 
       <!-- Overlapping Agency Stats Cluster -->
       <div class="agency-stats-cluster">
-        <div class="overlap-circle c1" title="LIFO Stack Operations">01</div>
-        <div class="overlap-circle c2" title="FIFO Queue Operations">02</div>
-        <div class="overlap-circle c3" title="Dynamic Linked List">03</div>
+        <div class="overlap-circle c1" title="Linear: Stack, TOH, Queue">01–03</div>
+        <div class="overlap-circle c2" title="Linked & Matrix: SLL, Sparse, CSLL">04–06</div>
+        <div class="overlap-circle c3" title="Graphs & Trees: BFS/DFS, BT, BST, AVL">07–10</div>
       </div>
     </header>
+
+    <!-- 10-Module Syllabus Pill Dock -->
+    <div id="syllabus-dock" class="syllabus-dock">
+      <button class="syllabus-pill active" data-module="stack"><span class="syl-num">01</span><span>Stack</span></button>
+      <button class="syllabus-pill" data-module="toh"><span class="syl-num">02</span><span>TOH</span></button>
+      <button class="syllabus-pill" data-module="queue"><span class="syl-num">03</span><span>Queue</span></button>
+      <button class="syllabus-pill" data-module="linkedlist"><span class="syl-num">04</span><span>SLL</span></button>
+      <button class="syllabus-pill" data-module="sparse"><span class="syl-num">05</span><span>Sparse</span></button>
+      <button class="syllabus-pill" data-module="csll"><span class="syl-num">06</span><span>CSLL</span></button>
+      <button class="syllabus-pill" data-module="traversal"><span class="syl-num">07</span><span>Traversal</span></button>
+      <button class="syllabus-pill" data-module="bt"><span class="syl-num">08</span><span>BT</span></button>
+      <button class="syllabus-pill" data-module="bst"><span class="syl-num">09</span><span>BST</span></button>
+      <button class="syllabus-pill" data-module="avl"><span class="syl-num">10</span><span>AVL</span></button>
+    </div>
 
     <!-- Sub-Navigation for Stack Options (Shown when Stack is active) -->
     <div id="stack-subnav-wrapper" class="subnav-container">
@@ -834,6 +852,493 @@
       </div>
     </section>
 
+    <!-- ====================================================================
+         MODULE 05: SPARSE MATRIX (Triplet Representation + Fast Transpose)
+         ==================================================================== -->
+    <section id="module-sparse-section" style="display: none;">
+      <div class="canvas-card-massive">
+        <div class="canvas-ambient-glow"></div>
+        <div class="canvas-header">
+          <div class="canvas-title-group">
+            <span class="canvas-module-badge">MODULE 05</span>
+            <h2 class="canvas-title">Sparse Matrix &amp; Triplet Fast Transpose</h2>
+          </div>
+          <div class="canvas-stats-row">
+            <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(cols + NZ)</strong></div>
+            <div class="stat-pill">Dims: <strong id="sparse-dim-stat">4 × 5</strong></div>
+            <div class="stat-pill">Non-Zero: <strong id="sparse-nz-stat">5 / 20</strong></div>
+            <div class="stat-pill">Space Saved: <strong id="sparse-savings-stat">10%</strong></div>
+          </div>
+        </div>
+
+        <div class="canvas-grid-split">
+          <div class="agency-controls-panel">
+            <div class="panel-header-label">Edit Cell (Or Click Any Cell)</div>
+            <form onsubmit="event.preventDefault(); window.sparseVisualizer.setCell(document.getElementById('sparse-row-input').value, document.getElementById('sparse-col-input').value, document.getElementById('sparse-val-input').value);">
+              <div style="display:flex; gap:6px; margin-bottom:10px;">
+                <input type="number" id="sparse-row-input" class="pill-input" placeholder="Row" min="0" max="5" style="background:#090B10; border:1px solid var(--canvas-border); border-radius:var(--radius-full); padding:8px 12px; width:33%; font-size:13px;">
+                <input type="number" id="sparse-col-input" class="pill-input" placeholder="Col" min="0" max="5" style="background:#090B10; border:1px solid var(--canvas-border); border-radius:var(--radius-full); padding:8px 12px; width:33%; font-size:13px;">
+                <input type="number" id="sparse-val-input" class="pill-input" placeholder="Val" style="background:#090B10; border:1px solid var(--canvas-border); border-radius:var(--radius-full); padding:8px 12px; width:34%; font-size:13px;">
+              </div>
+              <button type="submit" class="pill-submit-btn" style="width:100%; justify-content:center; margin-bottom:14px;">Set Matrix Cell ↗</button>
+            </form>
+
+            <div class="agency-action-list">
+              <div class="agency-action-item" onclick="window.sparseVisualizer.fastTranspose()">
+                <div class="agency-action-left"><span class="action-index">01</span><span>Fast Transpose (Triplet)</span></div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+              <div class="agency-action-item" onclick="window.sparseVisualizer.clear()">
+                <div class="agency-action-left"><span class="action-index">02</span><span>Zero Out Matrix</span></div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+            </div>
+
+            <form onsubmit="event.preventDefault(); window.sparseVisualizer.search(document.getElementById('sparse-search-val').value);" style="margin-top:14px;">
+              <div class="pill-input-wrapper">
+                <input type="number" id="sparse-search-val" class="pill-input" placeholder="Search triplet value (e.g. 25)">
+                <button type="submit" class="pill-submit-btn">Search ↗</button>
+              </div>
+            </form>
+
+            <div class="control-form-group">
+              <div class="panel-header-label">Presets</div>
+              <div class="presets-row">
+                <span class="preset-chip" onclick="window.sparseVisualizer.loadPreset(1)">4×5 Default</span>
+                <span class="preset-chip" onclick="window.sparseVisualizer.loadPreset(2)">5×5 Diagonal</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="interactive-stage">
+            <div class="sparse-stage-split">
+              <div class="sparse-grid-wrapper">
+                <div class="panel-header-label" style="margin-bottom:0;">2D Matrix Grid (Click cell to edit)</div>
+                <div id="sparse-matrix-grid" class="sparse-grid"></div>
+              </div>
+              <div class="triplet-table-card">
+                <div class="panel-header-label" style="margin-bottom:8px;">3-Tuple (Triplet) Array</div>
+                <table class="triplet-table">
+                  <thead>
+                    <tr><th>Idx</th><th>Row</th><th>Col</th><th>Value</th></tr>
+                  </thead>
+                  <tbody id="sparse-triplet-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="stage-narration">
+              <div class="narration-text"><span class="narration-badge">LOG</span><span class="narration-content">Sparse Matrix ready.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MODULE 06: CIRCULAR SINGLY LINKED LIST (CSLL)
+         ==================================================================== -->
+    <section id="module-csll-section" style="display: none;">
+      <div class="canvas-card-massive">
+        <div class="canvas-ambient-glow"></div>
+        <div class="canvas-header">
+          <div class="canvas-title-group">
+            <span class="canvas-module-badge">MODULE 06</span>
+            <h2 class="canvas-title">Circular Singly Linked List (CSLL)</h2>
+          </div>
+          <div class="canvas-stats-row">
+            <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(1) Head / O(N) Tail</strong></div>
+            <div class="stat-pill">Nodes: <strong id="csll-length-stat">3 / 6</strong></div>
+            <div class="stat-pill">Head: <strong id="csll-head-stat">10</strong></div>
+            <div class="stat-pill">tail→next: <strong id="csll-taillink-stat" style="color:var(--color-success)">→ HEAD</strong></div>
+          </div>
+        </div>
+
+        <div class="canvas-grid-split">
+          <div class="agency-controls-panel">
+            <div class="panel-header-label">Insert Operations</div>
+            <form onsubmit="event.preventDefault(); window.csllVisualizer.insertHead(document.getElementById('csll-insert-val').value); document.getElementById('csll-insert-val').value='';">
+              <div class="pill-input-wrapper">
+                <input type="number" id="csll-insert-val" class="pill-input" placeholder="Node Value (e.g. 55)">
+                <button type="submit" class="pill-submit-btn">Insert Head ↗</button>
+              </div>
+            </form>
+
+            <div class="agency-action-list">
+              <div class="agency-action-item" onclick="window.csllVisualizer.insertTail(document.getElementById('csll-insert-val').value); document.getElementById('csll-insert-val').value='';">
+                <div class="agency-action-left"><span class="action-index">01</span><span>Insert at Tail (Loop to Head)</span></div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div style="display:flex; gap:8px; margin:4px 0;">
+                <input type="number" id="csll-idx-input" class="pill-input" placeholder="Index" style="background:#090B10; border:1px solid var(--canvas-border); border-radius:var(--radius-full); padding:6px 14px; width:45%; color:#fff; font-size:12px;">
+                <button type="button" class="pill-submit-btn" style="width:55%; justify-content:center;" onclick="window.csllVisualizer.insertAtIndex(document.getElementById('csll-insert-val').value, document.getElementById('csll-idx-input').value); document.getElementById('csll-insert-val').value=''; document.getElementById('csll-idx-input').value='';">
+                  Insert @ Idx ↗
+                </button>
+              </div>
+
+              <div class="panel-header-label" style="margin-top:10px;">Delete Operations</div>
+              <div class="agency-action-item" onclick="window.csllVisualizer.deleteHead()">
+                <div class="agency-action-left"><span class="action-index">02</span><span>Delete Head</span></div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+              <div class="agency-action-item" onclick="window.csllVisualizer.deleteTail()">
+                <div class="agency-action-left"><span class="action-index">03</span><span>Delete Tail</span></div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div class="panel-header-label" style="margin-top:10px;">Circular Cycle &amp; Search</div>
+              <div class="agency-action-item" onclick="window.csllVisualizer.traverseCircular()">
+                <div class="agency-action-left"><span class="action-index">04</span><span>Traverse Full Cycle (↺)</span></div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+              <div class="agency-action-item" onclick="window.csllVisualizer.reset()">
+                <div class="agency-action-left"><span class="action-index">05</span><span>Reset Default CSLL</span></div>
+                <div class="action-circle-arrow">↺</div>
+              </div>
+
+              <form onsubmit="event.preventDefault(); window.csllVisualizer.search(document.getElementById('csll-search-val').value);">
+                <div class="pill-input-wrapper" style="margin-top:8px;">
+                  <input type="number" id="csll-search-val" class="pill-input" placeholder="Search value (e.g. 20)">
+                  <button type="submit" class="pill-submit-btn">Search ↗</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="interactive-stage">
+            <div class="csll-stage-wrapper">
+              <div class="csll-track-box">
+                <div id="csll-nodes-track" class="ll-nodes-track"></div>
+                <svg id="csll-return-svg" class="csll-return-svg"></svg>
+              </div>
+            </div>
+            <div class="stage-narration">
+              <div class="narration-text"><span class="narration-badge">LOG</span><span class="narration-content">CSLL initialized. Tail wraps back to Head.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MODULE 07: GRAPH TRAVERSAL (BFS & DFS)
+         ==================================================================== -->
+    <section id="module-traversal-section" style="display: none;">
+      <div class="canvas-card-massive">
+        <div class="canvas-ambient-glow"></div>
+        <div class="canvas-header">
+          <div class="canvas-title-group">
+            <span class="canvas-module-badge">MODULE 07</span>
+            <h2 class="canvas-title">Graph Traversal (BFS &amp; DFS)</h2>
+          </div>
+          <div class="canvas-stats-row">
+            <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(V + E)</strong></div>
+            <div class="stat-pill">Vertices: <strong id="graph-vertex-stat">7</strong></div>
+            <div class="stat-pill">Edges: <strong id="graph-edge-stat">8</strong></div>
+          </div>
+        </div>
+
+        <div class="canvas-grid-split">
+          <div class="agency-controls-panel">
+            <div class="panel-header-label">Traversal Algorithm</div>
+            <div class="segmented-pill-group">
+              <button class="seg-pill-btn active" data-graph-algo="BFS" onclick="window.graphVisualizer.setAlgorithm('BFS')">BFS (Queue)</button>
+              <button class="seg-pill-btn" data-graph-algo="DFS" onclick="window.graphVisualizer.setAlgorithm('DFS')">DFS (Stack)</button>
+            </div>
+
+            <div class="panel-header-label">Start Vertex</div>
+            <div class="pill-input-wrapper">
+              <select id="graph-start-select" class="pill-input" onchange="window.graphVisualizer.runTraversal(window.graphVisualizer.algorithm, true)" style="background:transparent; color:#fff; cursor:pointer;"></select>
+            </div>
+
+            <div class="agency-action-list">
+              <div class="agency-action-item" onclick="window.graphVisualizer.toggleAutoPlay()">
+                <div class="agency-action-left"><span class="action-index">▶</span><span>Auto-Play / Pause</span></div>
+                <div class="action-circle-arrow" id="graph-play-btn">▶</div>
+              </div>
+              <div class="agency-action-item" onclick="window.graphVisualizer.nextStep()">
+                <div class="agency-action-left"><span class="action-index">→</span><span>Next Step</span></div>
+                <div class="action-circle-arrow">→</div>
+              </div>
+              <div class="agency-action-item" onclick="window.graphVisualizer.prevStep()">
+                <div class="agency-action-left"><span class="action-index">←</span><span>Previous Step</span></div>
+                <div class="action-circle-arrow">←</div>
+              </div>
+              <div class="agency-action-item" onclick="window.graphVisualizer.reset()">
+                <div class="agency-action-left"><span class="action-index">↺</span><span>Reset Traversal</span></div>
+                <div class="action-circle-arrow">↺</div>
+              </div>
+            </div>
+
+            <div class="control-form-group">
+              <div class="panel-header-label">Modify Edges (Undirected)</div>
+              <div style="display:flex; gap:6px; margin-bottom:8px;">
+                <select id="graph-edge-u" class="pill-input" style="background:#090B10; border:1px solid var(--canvas-border); border-radius:var(--radius-full); padding:6px 10px; width:50%; color:#fff; font-size:12px;"></select>
+                <select id="graph-edge-v" class="pill-input" style="background:#090B10; border:1px solid var(--canvas-border); border-radius:var(--radius-full); padding:6px 10px; width:50%; color:#fff; font-size:12px;"></select>
+              </div>
+              <div style="display:flex; gap:6px; margin-bottom:10px;">
+                <button type="button" class="pill-submit-btn" style="flex:1; justify-content:center;" onclick="window.graphVisualizer.toggleEdge(true)">+ Add Edge</button>
+                <button type="button" class="pill-submit-btn" style="flex:1; justify-content:center; background:#23273A;" onclick="window.graphVisualizer.toggleEdge(false)">- Remove</button>
+              </div>
+              <div class="presets-row">
+                <span class="preset-chip" onclick="window.graphVisualizer.loadPreset(1)">7-Node Tree-Graph</span>
+                <span class="preset-chip" onclick="window.graphVisualizer.loadPreset(2)">6-Node Cyclic Net</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="interactive-stage">
+            <div class="graph-stage-wrapper">
+              <svg id="graph-svg-canvas" class="graph-svg" viewBox="0 0 680 280"></svg>
+              <div class="graph-hud-strip">
+                <div class="graph-tape-box">
+                  <div id="graph-frontier-label" class="graph-tape-label">BFS Queue (FIFO Frontier)</div>
+                  <div id="graph-frontier-pills" class="graph-tape-pills"></div>
+                </div>
+                <div class="graph-tape-box">
+                  <div class="graph-tape-label">Visited Traversal Order</div>
+                  <div id="graph-order-pills" class="graph-tape-pills"></div>
+                </div>
+              </div>
+            </div>
+            <div class="stage-narration">
+              <div class="narration-text"><span class="narration-badge">LOG</span><span class="narration-content">Click any vertex or press Auto-Play to traverse.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MODULE 08: BINARY TREE (BT)
+         ==================================================================== -->
+    <section id="module-bt-section" style="display: none;">
+      <div class="canvas-card-massive">
+        <div class="canvas-ambient-glow"></div>
+        <div class="canvas-header">
+          <div class="canvas-title-group">
+            <span class="canvas-module-badge">MODULE 08</span>
+            <h2 class="canvas-title">Binary Tree (BT) &amp; Classic Traversals</h2>
+          </div>
+          <div class="canvas-stats-row">
+            <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(N) Traversal</strong></div>
+            <div class="stat-pill">Nodes: <strong id="bt-count-stat">7 / 15</strong></div>
+            <div class="stat-pill">Height: <strong id="bt-height-stat">3</strong></div>
+            <div class="stat-pill">Leaves: <strong id="bt-leaf-stat">4</strong></div>
+          </div>
+        </div>
+
+        <div class="canvas-grid-split">
+          <div class="agency-controls-panel">
+            <div class="panel-header-label">Level-Order Insert / Delete</div>
+            <form onsubmit="event.preventDefault(); window.btVisualizer.insert(document.getElementById('bt-val-input').value); document.getElementById('bt-val-input').value='';">
+              <div class="pill-input-wrapper">
+                <input type="number" id="bt-val-input" class="pill-input" placeholder="Node value (e.g. 80)">
+                <button type="submit" class="pill-submit-btn">Insert ↗</button>
+              </div>
+            </form>
+
+            <div class="agency-action-list">
+              <div class="agency-action-item" onclick="window.btVisualizer.insert()">
+                <div class="agency-action-left"><span class="action-index">01</span><span>Insert Random Node</span></div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+              <div class="agency-action-item" onclick="window.btVisualizer.deleteNode(document.getElementById('bt-val-input').value); document.getElementById('bt-val-input').value='';">
+                <div class="agency-action-left"><span class="action-index">02</span><span>Delete Entered Value</span></div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div class="panel-header-label" style="margin-top:10px;">Animated Tree Traversals</div>
+              <div class="segmented-pill-group">
+                <button class="seg-pill-btn" onclick="window.btVisualizer.traverse('inorder')">Inorder</button>
+                <button class="seg-pill-btn" onclick="window.btVisualizer.traverse('preorder')">Preorder</button>
+                <button class="seg-pill-btn" onclick="window.btVisualizer.traverse('postorder')">Postorder</button>
+                <button class="seg-pill-btn" onclick="window.btVisualizer.traverse('levelorder')">Level-Order</button>
+              </div>
+
+              <div class="agency-action-item" onclick="window.btVisualizer.reset()">
+                <div class="agency-action-left"><span class="action-index">03</span><span>Reset Default BT</span></div>
+                <div class="action-circle-arrow">↺</div>
+              </div>
+              <div class="agency-action-item" onclick="window.btVisualizer.clear()">
+                <div class="agency-action-left"><span class="action-index">04</span><span>Clear Binary Tree</span></div>
+                <div class="action-circle-arrow">✕</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="interactive-stage">
+            <div class="tree-stage-wrapper">
+              <svg id="bt-svg-canvas" class="tree-svg" viewBox="0 0 760 360"></svg>
+              <div id="bt-output-strip" class="tree-output-strip">
+                <span class="narration-badge">ORDER</span>
+                <span style="font-size:12px; color:var(--canvas-text-muted); font-family:var(--font-mono);">Select Inorder, Preorder, Postorder, or Level-Order...</span>
+              </div>
+            </div>
+            <div class="stage-narration">
+              <div class="narration-text"><span class="narration-badge">LOG</span><span class="narration-content">Binary Tree ready.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MODULE 09: BINARY SEARCH TREE (BST)
+         ==================================================================== -->
+    <section id="module-bst-section" style="display: none;">
+      <div class="canvas-card-massive">
+        <div class="canvas-ambient-glow"></div>
+        <div class="canvas-header">
+          <div class="canvas-title-group">
+            <span class="canvas-module-badge">MODULE 09</span>
+            <h2 class="canvas-title">Binary Search Tree (BST)</h2>
+          </div>
+          <div class="canvas-stats-row">
+            <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(h) Search/Insert</strong></div>
+            <div class="stat-pill">Nodes: <strong id="bst-count-stat">7 / 15</strong></div>
+            <div class="stat-pill">Height: <strong id="bst-height-stat">3</strong></div>
+          </div>
+        </div>
+
+        <div class="canvas-grid-split">
+          <div class="agency-controls-panel">
+            <div class="panel-header-label">BST Insert / Search / Delete</div>
+            <form onsubmit="event.preventDefault(); window.bstVisualizer.insert(document.getElementById('bst-val-input').value); document.getElementById('bst-val-input').value='';">
+              <div class="pill-input-wrapper">
+                <input type="number" id="bst-val-input" class="pill-input" placeholder="Key value (e.g. 45)">
+                <button type="submit" class="pill-submit-btn">Insert ↗</button>
+              </div>
+            </form>
+
+            <div class="agency-action-list">
+              <div class="agency-action-item" onclick="window.bstVisualizer.search(document.getElementById('bst-val-input').value)">
+                <div class="agency-action-left"><span class="action-index">01</span><span>Search Entered Key</span></div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+              <div class="agency-action-item" onclick="window.bstVisualizer.deleteNode(document.getElementById('bst-val-input').value); document.getElementById('bst-val-input').value='';">
+                <div class="agency-action-left"><span class="action-index">02</span><span>Delete Entered Key (3 Cases)</span></div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+              <div class="agency-action-item" onclick="window.bstVisualizer.findMinMax()">
+                <div class="agency-action-left"><span class="action-index">03</span><span>Highlight Min &amp; Max</span></div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div class="panel-header-label" style="margin-top:10px;">Traversals (Inorder = Sorted)</div>
+              <div class="segmented-pill-group">
+                <button class="seg-pill-btn" onclick="window.bstVisualizer.traverse('inorder')">Inorder</button>
+                <button class="seg-pill-btn" onclick="window.bstVisualizer.traverse('preorder')">Preorder</button>
+                <button class="seg-pill-btn" onclick="window.bstVisualizer.traverse('postorder')">Postorder</button>
+              </div>
+
+              <div class="agency-action-item" onclick="window.bstVisualizer.reset()">
+                <div class="agency-action-left"><span class="action-index">04</span><span>Reset Default BST</span></div>
+                <div class="action-circle-arrow">↺</div>
+              </div>
+              <div class="agency-action-item" onclick="window.bstVisualizer.clear()">
+                <div class="agency-action-left"><span class="action-index">05</span><span>Clear BST</span></div>
+                <div class="action-circle-arrow">✕</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="interactive-stage">
+            <div class="tree-stage-wrapper">
+              <svg id="bst-svg-canvas" class="tree-svg" viewBox="0 0 760 360"></svg>
+              <div id="bst-output-strip" class="tree-output-strip">
+                <span class="narration-badge">ORDER</span>
+                <span style="font-size:12px; color:var(--canvas-text-muted); font-family:var(--font-mono);">Run Inorder traversal to verify sorted BST property...</span>
+              </div>
+            </div>
+            <div class="stage-narration">
+              <div class="narration-text"><span class="narration-badge">LOG</span><span class="narration-content">BST ready (Left &lt; Root &lt; Right).</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MODULE 10: AVL SELF-BALANCING TREE
+         ==================================================================== -->
+    <section id="module-avl-section" style="display: none;">
+      <div class="canvas-card-massive">
+        <div class="canvas-ambient-glow"></div>
+        <div class="canvas-header">
+          <div class="canvas-title-group">
+            <span class="canvas-module-badge">MODULE 10</span>
+            <h2 class="canvas-title">AVL Self-Balancing Tree (LL / RR / LR / RL)</h2>
+          </div>
+          <div class="canvas-stats-row">
+            <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(log N) Guaranteed</strong></div>
+            <div class="stat-pill">Nodes: <strong id="avl-count-stat">5 / 15</strong></div>
+            <div class="stat-pill">Height: <strong id="avl-height-stat">3</strong></div>
+            <div class="stat-pill">Last Rotation: <strong id="avl-rot-stat" style="color:#FCD34D">NONE</strong></div>
+          </div>
+        </div>
+
+        <div class="canvas-grid-split">
+          <div class="agency-controls-panel">
+            <div class="panel-header-label">AVL Insert / Delete / Search</div>
+            <form onsubmit="event.preventDefault(); window.avlVisualizer.insert(document.getElementById('avl-val-input').value); document.getElementById('avl-val-input').value='';">
+              <div class="pill-input-wrapper">
+                <input type="number" id="avl-val-input" class="pill-input" placeholder="Key value (e.g. 5)">
+                <button type="submit" class="pill-submit-btn">Insert ↗</button>
+              </div>
+            </form>
+
+            <div class="agency-action-list">
+              <div class="agency-action-item" onclick="window.avlVisualizer.search(document.getElementById('avl-val-input').value)">
+                <div class="agency-action-left"><span class="action-index">01</span><span>Search Entered Key</span></div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+              <div class="agency-action-item" onclick="window.avlVisualizer.deleteNode(document.getElementById('avl-val-input').value); document.getElementById('avl-val-input').value='';">
+                <div class="agency-action-left"><span class="action-index">02</span><span>Delete &amp; Rebalance</span></div>
+                <div class="action-circle-arrow">↗</div>
+              </div>
+
+              <div class="panel-header-label" style="margin-top:10px;">Rotation Demos</div>
+              <div class="presets-row" style="margin-bottom:8px;">
+                <span class="preset-chip" onclick="window.avlVisualizer.loadRotationDemo([30,20,10], 'LL')">Demo LL [30,20,10]</span>
+                <span class="preset-chip" onclick="window.avlVisualizer.loadRotationDemo([10,20,30], 'RR')">Demo RR [10,20,30]</span>
+                <span class="preset-chip" onclick="window.avlVisualizer.loadRotationDemo([30,10,20], 'LR')">Demo LR [30,10,20]</span>
+                <span class="preset-chip" onclick="window.avlVisualizer.loadRotationDemo([10,30,20], 'RL')">Demo RL [10,30,20]</span>
+              </div>
+
+              <div class="segmented-pill-group">
+                <button class="seg-pill-btn" onclick="window.avlVisualizer.traverse('inorder')">Inorder</button>
+                <button class="seg-pill-btn" onclick="window.avlVisualizer.traverse('preorder')">Preorder</button>
+                <button class="seg-pill-btn" onclick="window.avlVisualizer.traverse('levelorder')">Level-Order</button>
+              </div>
+
+              <div class="agency-action-item" onclick="window.avlVisualizer.reset()">
+                <div class="agency-action-left"><span class="action-index">03</span><span>Reset Default AVL</span></div>
+                <div class="action-circle-arrow">↺</div>
+              </div>
+              <div class="agency-action-item" onclick="window.avlVisualizer.clear()">
+                <div class="agency-action-left"><span class="action-index">04</span><span>Clear AVL Tree</span></div>
+                <div class="action-circle-arrow">✕</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="interactive-stage">
+            <div class="tree-stage-wrapper">
+              <svg id="avl-svg-canvas" class="tree-svg" viewBox="0 0 760 360"></svg>
+              <div id="avl-output-strip" class="tree-output-strip">
+                <span class="narration-badge">AVL</span>
+                <span style="font-size:12px; color:var(--canvas-text-muted); font-family:var(--font-mono);">Every node displays live Balance Factor (BF = h(L) - h(R)) in {-1, 0, +1}.</span>
+              </div>
+            </div>
+            <div class="stage-narration">
+              <div class="narration-text"><span class="narration-badge">LOG</span><span class="narration-content">AVL Tree ready. Auto-balances on every insert &amp; delete.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </div> <!-- End .app-container -->
 
   <!-- Toast Notification Container -->
@@ -947,6 +1452,10 @@
   <script src="js/tower_of_hanoi.js"></script>
   <script src="js/queue_visualizer.js"></script>
   <script src="js/linked_list_visualizer.js"></script>
+  <script src="js/sparse_visualizer.js"></script>
+  <script src="js/csll_visualizer.js"></script>
+  <script src="js/graph_visualizer.js"></script>
+  <script src="js/tree_visualizer.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

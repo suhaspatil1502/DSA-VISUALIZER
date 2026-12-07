@@ -531,5 +531,232 @@ class LinkedList {
     curr.next = n;
   }
 }`
+  },
+
+  sparse_matrix: {
+    title: "Sparse Matrix (Triplet & Fast Transpose)",
+    c: `/* Pure C99 Sparse Matrix Fast Transpose */
+typedef struct { int row, col, val; } Triplet;
+
+void fast_transpose(Triplet a[], Triplet b[], int rows, int cols, int nz) {
+    int row_terms[16] = {0}, starting_pos[16] = {0};
+    for (int i = 0; i < nz; i++) row_terms[a[i].col]++;
+    for (int i = 1; i < cols; i++) starting_pos[i] = starting_pos[i - 1] + row_terms[i - 1];
+    for (int i = 0; i < nz; i++) {
+        int j = starting_pos[a[i].col]++;
+        b[j].row = a[i].col;
+        b[j].col = a[i].row;
+        b[j].val = a[i].val;
+    }
+}`,
+    cpp: `// C++ Sparse Matrix Triplet Representation
+struct Triplet { int row, col, val; };
+vector<Triplet> toTriplets(const vector<vector<int>>& mat) {
+    vector<Triplet> res;
+    for (int r = 0; r < (int)mat.size(); r++)
+        for (int c = 0; c < (int)mat[0].size(); c++)
+            if (mat[r][c] != 0) res.push_back({r, c, mat[r][c]});
+    return res;
+}`,
+    python: `# Python Sparse Matrix Triplet Representation
+def to_triplets(matrix):
+    return [(r, c, val) for r, row in enumerate(matrix)
+            for c, val in enumerate(row) if val != 0]`,
+    javascript: `// JavaScript Sparse Matrix Fast Transpose
+function fastTranspose(triplets, cols) {
+  const rowTerms = Array(cols).fill(0);
+  triplets.forEach(t => rowTerms[t.col]++);
+  const startPos = Array(cols).fill(0);
+  for (let i = 1; i < cols; i++) startPos[i] = startPos[i - 1] + rowTerms[i - 1];
+  const out = Array(triplets.length);
+  triplets.forEach(t => { out[startPos[t.col]++] = { row: t.col, col: t.row, val: t.val }; });
+  return out;
+}`
+  },
+
+  csll: {
+    title: "Circular Singly Linked List (CSLL)",
+    c: `/* Pure C99 Circular Singly Linked List */
+#include <stdlib.h>
+
+typedef struct CSLLNode { int data; struct CSLLNode *next; } CSLLNode;
+
+void csll_insert_tail(CSLLNode **head, CSLLNode **tail, int val) {
+    CSLLNode *node = (CSLLNode *)malloc(sizeof(CSLLNode));
+    node->data = val;
+    if (!*head) {
+        *head = *tail = node;
+        node->next = node;
+    } else {
+        node->next = *head;
+        (*tail)->next = node;
+        *tail = node;
+    }
+}`,
+    cpp: `// C++ Circular Singly Linked List
+struct Node { int data; Node* next; Node(int v): data(v), next(nullptr) {} };
+void insertTail(Node*& head, Node*& tail, int val) {
+    Node* n = new Node(val);
+    if (!head) { head = tail = n; n->next = n; return; }
+    n->next = head; tail->next = n; tail = n;
+}`,
+    python: `# Python Circular Singly Linked List
+class Node:
+    def __init__(self, data): self.data, self.next = data, None
+def traverse_csll(head):
+    if not head: return
+    curr = head
+    while True:
+        print(curr.data, end=" -> ")
+        curr = curr.next
+        if curr == head: break`,
+    javascript: `// JavaScript Circular Singly Linked List
+function traverseCircular(head) {
+  if (!head) return [];
+  const res = [];
+  let curr = head;
+  do { res.push(curr.data); curr = curr.next; } while (curr !== head);
+  return res;
+}`
+  },
+
+  graph_traversal: {
+    title: "Graph Traversal (BFS & DFS)",
+    c: `/* Pure C99 Graph BFS & DFS on Adjacency Matrix */
+void bfs(int adj[8][8], int n, int start) {
+    int visited[8] = {0}, q[64], f = 0, r = 0;
+    visited[start] = 1; q[r++] = start;
+    while (f < r) {
+        int u = q[f++];
+        for (int v = 0; v < n; v++) {
+            if (adj[u][v] && !visited[v]) { visited[v] = 1; q[r++] = v; }
+        }
+    }
+}
+
+void dfs(int adj[8][8], int n, int u, int visited[8]) {
+    visited[u] = 1;
+    for (int v = 0; v < n; v++)
+        if (adj[u][v] && !visited[v]) dfs(adj, n, v, visited);
+}`,
+    cpp: `// C++ BFS & DFS
+void bfs(const vector<vector<int>>& adj, int start) {
+    vector<bool> vis(adj.size(), false);
+    queue<int> q; vis[start] = true; q.push(start);
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        for (int v : adj[u]) if (!vis[v]) { vis[v] = true; q.push(v); }
+    }
+}`,
+    python: `# Python BFS & DFS
+from collections import deque
+def bfs(adj, start):
+    vis, q, order = {start}, deque([start]), []
+    while q:
+        u = q.popleft(); order.append(u)
+        for v in adj[u]:
+            if v not in vis: vis.add(v); q.append(v)
+    return order`,
+    javascript: `// JavaScript BFS
+function bfs(adj, start) {
+  const vis = new Set([start]), q = [start], order = [];
+  while (q.length) {
+    const u = q.shift(); order.push(u);
+    for (const v of adj[u]) if (!vis.has(v)) { vis.add(v); q.push(v); }
+  }
+  return order;
+}`
+  },
+
+  binary_tree: {
+    title: "Binary Tree (BT) & Traversals",
+    c: `/* Pure C99 Binary Tree Traversals */
+typedef struct TreeNode { int data; struct TreeNode *left, *right; } TreeNode;
+
+void inorder(TreeNode *r)   { if (!r) return; inorder(r->left); printf("%d ", r->data); inorder(r->right); }
+void preorder(TreeNode *r)  { if (!r) return; printf("%d ", r->data); preorder(r->left); preorder(r->right); }
+void postorder(TreeNode *r) { if (!r) return; postorder(r->left); postorder(r->right); printf("%d ", r->data); }`,
+    cpp: `// C++ Binary Tree Traversals
+void inorder(Node* r) { if (!r) return; inorder(r->left); cout << r->data << " "; inorder(r->right); }`,
+    python: `# Python Binary Tree Traversals
+def inorder(r): return inorder(r.left) + [r.data] + inorder(r.right) if r else []`,
+    javascript: `// JavaScript Binary Tree Traversals
+const inorder = (r, out = []) => { if (r) { inorder(r.left, out); out.push(r.data); inorder(r.right, out); } return out; };`
+  },
+
+  bst: {
+    title: "Binary Search Tree (BST)",
+    c: `/* Pure C99 Binary Search Tree Insert & Search */
+typedef struct TreeNode { int data; struct TreeNode *left, *right; } TreeNode;
+
+TreeNode* bst_insert(TreeNode *root, int val) {
+    if (!root) {
+        TreeNode *n = (TreeNode *)malloc(sizeof(TreeNode));
+        n->data = val; n->left = n->right = NULL;
+        return n;
+    }
+    if (val < root->data) root->left = bst_insert(root->left, val);
+    else if (val > root->data) root->right = bst_insert(root->right, val);
+    return root;
+}
+
+TreeNode* bst_search(TreeNode *root, int key) {
+    if (!root || root->data == key) return root;
+    return (key < root->data) ? bst_search(root->left, key) : bst_search(root->right, key);
+}`,
+    cpp: `// C++ BST Insert
+Node* insert(Node* root, int val) {
+    if (!root) return new Node(val);
+    if (val < root->data) root->left = insert(root->left, val);
+    else if (val > root->data) root->right = insert(root->right, val);
+    return root;
+}`,
+    python: `# Python BST Search
+def search(root, key):
+    if not root or root.data == key: return root
+    return search(root.left if key < root.data else root.right, key)`,
+    javascript: `// JavaScript BST Insert
+function bstInsert(root, val) {
+  if (!root) return { data: val, left: null, right: null };
+  if (val < root.data) root.left = bstInsert(root.left, val);
+  else if (val > root.data) root.right = bstInsert(root.right, val);
+  return root;
+}`
+  },
+
+  avl_tree: {
+    title: "AVL Self-Balancing Tree",
+    c: `/* Pure C99 AVL Tree Rotations */
+int height(TreeNode *n) { return n ? n->height : 0; }
+int bf(TreeNode *n)     { return n ? height(n->left) - height(n->right) : 0; }
+
+TreeNode* rotate_right(TreeNode *y) {
+    TreeNode *x = y->left, *T2 = x->right;
+    x->right = y; y->left = T2;
+    /* update heights */
+    return x;
+}
+
+TreeNode* rotate_left(TreeNode *x) {
+    TreeNode *y = x->right, *T2 = y->left;
+    y->left = x; x->right = T2;
+    /* update heights */
+    return y;
+}`,
+    cpp: `// C++ AVL Right Rotation
+Node* rotateRight(Node* y) {
+    Node* x = y->left; Node* T2 = x->right;
+    x->right = y; y->left = T2;
+    y->height = 1 + max(h(y->left), h(y->right));
+    x->height = 1 + max(h(x->left), h(x->right));
+    return x;
+}`,
+    python: `# Python AVL Rotation
+def rotate_right(y):
+    x, t2 = y.left, y.left.right
+    x.right, y.left = y, t2
+    return x`,
+    javascript: `// JavaScript AVL Balance Factor
+const bf = (n) => n ? (n.left?.height || 0) - (n.right?.height || 0) : 0;`
   }
 };

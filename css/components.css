@@ -880,3 +880,98 @@
   overflow-x: auto;
 }
 
+/* ==========================================================================
+   9. SYLLABUS 10-MODULE PILL DOCK
+   ========================================================================== */
+.syllabus-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 6px 24px rgba(15, 17, 23, 0.05);
+  margin-bottom: 20px;
+}
+
+.syllabus-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  background: #F4F5FA;
+  border: 1px solid rgba(15, 17, 23, 0.06);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.syllabus-pill .syl-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: var(--radius-full);
+  background: rgba(15, 17, 23, 0.06);
+  color: var(--text-muted);
+  transition: all var(--transition-fast);
+}
+
+.syllabus-pill:hover {
+  color: var(--accent-purple);
+  border-color: rgba(123, 97, 255, 0.35);
+  background: rgba(123, 97, 255, 0.08);
+  transform: translateY(-1px);
+}
+
+.syllabus-pill.active {
+  background: var(--canvas-bg);
+  color: #ffffff;
+  border-color: var(--canvas-bg);
+  box-shadow: 0 6px 18px rgba(12, 14, 21, 0.22);
+}
+
+.syllabus-pill.active .syl-num {
+  background: var(--accent-purple);
+  color: #ffffff;
+}
+
+/* Segmented Pill Toggle inside Control Panels (e.g. Traversal orders, BFS/DFS) */
+.segmented-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.seg-pill-btn {
+  flex: 1;
+  min-width: 72px;
+  padding: 8px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--canvas-border);
+  color: var(--canvas-text-dim);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  transition: all var(--transition-fast);
+}
+
+.seg-pill-btn:hover {
+  color: var(--accent-purple-light);
+  border-color: rgba(123, 97, 255, 0.4);
+}
+
+.seg-pill-btn.active {
+  background: var(--accent-purple);
+  color: #ffffff;
+  border-color: var(--accent-purple);
+  box-shadow: var(--shadow-purple-sm);
+}
+

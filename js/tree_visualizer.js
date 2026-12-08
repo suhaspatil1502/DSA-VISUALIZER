@@ -229,7 +229,44 @@ class BinaryTreeVisualizer {
       window.app.setNarration(`C BACKEND BT DELETE: ${res.message}`);
       return;
     }
-    window.app.showToast('Start C backend server for full BT deletion', 'info');
+    if (!this.tree) return this.triggerAlert('Binary Tree is empty.');
+    if (!this.tree.left && !this.tree.right) {
+      if (this.tree.data === val) {
+        this.tree = null;
+        window.soundEngine.pop();
+        this.render();
+        window.app.setNarration(`BT DELETE: Deleted root node <strong>${val}</strong>. Tree is now empty.`);
+        return;
+      }
+      return this.triggerAlert(`Value ${val} not found in Binary Tree.`);
+    }
+
+    const q = [{ node: this.tree, parent: null }];
+    let target = null;
+    let deepest = null;
+    let deepestParent = null;
+
+    while (q.length > 0) {
+      const item = q.shift();
+      deepest = item.node;
+      deepestParent = item.parent;
+      if (item.node.data === val && !target) {
+        target = item.node;
+      }
+      if (item.node.left) q.push({ node: item.node.left, parent: item.node });
+      if (item.node.right) q.push({ node: item.node.right, parent: item.node });
+    }
+
+    if (!target) return this.triggerAlert(`Value ${val} not found in Binary Tree.`);
+
+    target.data = deepest.data;
+    if (deepestParent) {
+      if (deepestParent.right === deepest) deepestParent.right = null;
+      else if (deepestParent.left === deepest) deepestParent.left = null;
+    }
+    window.soundEngine.pop();
+    this.render();
+    window.app.setNarration(`BT DELETE: Replaced <strong>${val}</strong> with deepest rightmost node <strong>${target.data}</strong>.`);
   }
 
   async traverse(order = 'inorder') {
@@ -413,7 +450,57 @@ class BSTVisualizer {
       window.app.setNarration(`C BACKEND BST DELETE: ${res.message}`);
       return;
     }
-    window.app.showToast('Start C backend server for BST deletion', 'info');
+    if (!this.tree) return this.triggerAlert('BST is empty.');
+    let deleted = false;
+    let caseType = 0;
+    const delRec = (node, key) => {
+      if (!node) return null;
+      if (key < node.data) {
+        node.left = delRec(node.left, key);
+      } else if (key > node.data) {
+        node.right = delRec(node.right, key);
+      } else {
+        deleted = true;
+        if (!node.left && !node.right) {
+          caseType = 1;
+          return null;
+        }
+        if (!node.left || !node.right) {
+          caseType = 2;
+          return node.left ? node.left : node.right;
+        }
+        caseType = 3;
+        let succ = node.right;
+        while (succ.left) succ = succ.left;
+        node.data = succ.data;
+        let dummyDel = false;
+        const delSucc = (r, k) => {
+          if (!r) return null;
+          if (k < r.data) r.left = delSucc(r.left, k);
+          else if (k > r.data) r.right = delSucc(r.right, k);
+          else {
+            dummyDel = true;
+            return r.right;
+          }
+          return r;
+        };
+        node.right = delSucc(node.right, succ.data);
+        void dummyDel;
+      }
+      return node;
+    };
+
+    this.tree = delRec(this.tree, val);
+    if (!deleted) return this.triggerAlert(`Value ${val} not found in BST.`);
+    window.soundEngine.pop();
+    this.render();
+    const caseMsg = caseType === 1
+      ? `Deleted leaf node <strong>${val}</strong> (Case 1: 0 children).`
+      : caseType === 2
+        ? `Deleted node <strong>${val}</strong> and promoted child (Case 2: 1 child).`
+        : `Deleted node <strong>${val}</strong> via Inorder Successor replacement (Case 3: 2 children).`;
+    window.app.showToast(`Deleted ${val} from BST`, 'info');
+    window.app.setNarration(`BST DELETE: ${caseMsg}`);
   }
 
   async findMinMax() {
@@ -613,7 +700,94 @@ class AVLVisualizer {
       window.app.setNarration(`C BACKEND AVL DELETE: ${res.message}`);
       return;
     }
-    window.app.showToast('Start C backend server for AVL deletion', 'info');
+    if (!this.tree) return this.triggerAlert('AVL Tree is empty.');
+    let deleted = false;
+    let rot = 'NONE';
+    let pivot = 0;
+
+    const delRec = (node, key) => {
+      if (!node) return null;
+      if (key < node.data) {
+        node.left = delRec(node.left, key);
+      } else if (key > node.data) {
+        node.right = delRec(node.right, key);
+      } else {
+        deleted = true;
+        if (!node.left || !node.right) {
+          return node.left ? node.left : node.right;
+        }
+        let succ = node.right;
+        while (succ.left) succ = succ.left;
+        node.data = succ.data;
+        const removeSucc = (r, k) => {
+          if (!r) return null;
+          if (k < r.data) r.left = removeSucc(r.left, k);
+          else if (k > r.data) r.right = removeSucc(r.right, k);
+          else return r.right;
+          this.updateLocal(r);
+          const bal = r.bf;
+          if (bal > 1) {
+            if ((r.left ? r.left.bf : 0) >= 0) {
+              if (rot === 'NONE') { rot = 'LL'; pivot = r.data; }
+              return this.rotRightLocal(r);
+            }
+            if (rot === 'NONE') { rot = 'LR'; pivot = r.data; }
+            r.left = this.rotLeftLocal(r.left);
+            return this.rotRightLocal(r);
+          }
+          if (bal < -1) {
+            if ((r.right ? r.right.bf : 0) <= 0) {
+              if (rot === 'NONE') { rot = 'RR'; pivot = r.data; }
+              return this.rotLeftLocal(r);
+            }
+            if (rot === 'NONE') { rot = 'RL'; pivot = r.data; }
+            r.right = this.rotRightLocal(r.right);
+            return this.rotLeftLocal(r);
+          }
+          return r;
+        };
+        node.right = removeSucc(node.right, succ.data);
+      }
+
+      this.updateLocal(node);
+      const balance = node.bf;
+      if (balance > 1) {
+        if ((node.left ? node.left.bf : 0) >= 0) {
+          if (rot === 'NONE') { rot = 'LL'; pivot = node.data; }
+          return this.rotRightLocal(node);
+        }
+        if (rot === 'NONE') { rot = 'LR'; pivot = node.data; }
+        node.left = this.rotLeftLocal(node.left);
+        return this.rotRightLocal(node);
+      }
+      if (balance < -1) {
+        if ((node.right ? node.right.bf : 0) <= 0) {
+          if (rot === 'NONE') { rot = 'RR'; pivot = node.data; }
+          return this.rotLeftLocal(node);
+        }
+        if (rot === 'NONE') { rot = 'RL'; pivot = node.data; }
+        node.right = this.rotRightLocal(node.right);
+        return this.rotLeftLocal(node);
+      }
+      return node;
+    };
+
+    this.tree = delRec(this.tree, val);
+    if (!deleted) return this.triggerAlert(`Value ${val} not found in AVL Tree.`);
+    this.lastRotation = rot;
+    const didRotate = rot !== 'NONE';
+    if (didRotate) {
+      window.soundEngine.merge();
+      window.app.showToast(`⚖️ ${rot} Rotation at pivot ${pivot}!`, 'info');
+    } else {
+      window.soundEngine.pop();
+    }
+    this.render({ rotatedVals: didRotate ? [pivot] : [] });
+    window.app.setNarration(
+      didRotate
+        ? `AVL DELETE: Deleted <strong>${val}</strong> -> Rebalanced via <strong>${rot} Rotation</strong> at pivot <strong>${pivot}</strong>.`
+        : `AVL DELETE: Deleted <strong>${val}</strong>. Tree remains AVL-balanced.`
+    );
   }
 
   async search(value) {
@@ -623,7 +797,15 @@ class AVLVisualizer {
 
     const res = await window.cApi.post('/api/avl/search', { value: val });
     const path = (res && res.path) ? res.path : [];
-    const found = res ? res.found : false;
+    let found = res ? res.found : false;
+    if (!res) {
+      let c = this.tree;
+      while (c) {
+        path.push(c.data);
+        if (val === c.data) { found = true; break; }
+        c = val < c.data ? c.left : c.right;
+      }
+    }
     this.isAnimating = true;
     for (let i = 0; i < path.length; i++) {
       this.render({ activeVals: [path[i]] });

@@ -1,7 +1,7 @@
 /**
  * Native C Backend API Client
  * Communicates with the C99 HTTP/1.1 server (/api/*) and updates live status HUD.
- * Gracefully falls back to client-side execution when opened via file:// or static hosting.
+ * Gracefully switches to instant static-mode execution when hosted on GitHub Pages or file://.
  */
 
 class CBackendClient {
@@ -10,10 +10,20 @@ class CBackendClient {
       ? window.location.origin
       : 'http://localhost:3000';
     this.connected = false;
+    this.staticMode = false;
     this.engineLabel = 'Checking C Backend...';
   }
 
   async checkHealth() {
+    const host = window.location.hostname || '';
+    if (window.location.protocol === 'file:' || host.endsWith('github.io')) {
+      this.staticMode = true;
+      this.connected = false;
+      this.engineLabel = host.endsWith('github.io') ? 'WEB ENGINE' : 'LOCAL JS';
+      this.updateBadge(false);
+      return false;
+    }
+
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 1800);
@@ -27,15 +37,17 @@ class CBackendClient {
         const data = await res.json();
         if (data && data.backend === 'C') {
           this.connected = true;
+          this.staticMode = false;
           this.engineLabel = 'C99 BACKEND LIVE';
           this.updateBadge(true);
           return true;
         }
       }
     } catch (e) {
-      // C backend not reachable (e.g., opened via file://)
+      // C backend not reachable
     }
 
+    this.staticMode = true;
     this.connected = false;
     this.engineLabel = 'STATIC FALLBACK';
     this.updateBadge(false);
@@ -50,6 +62,10 @@ class CBackendClient {
       badge.className = 'backend-pill online';
       badge.innerHTML = '<span class="backend-dot"></span><span>C BACKEND</span>';
       badge.title = 'Connected to Native C99 HTTP Backend Server';
+    } else if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+      badge.className = 'backend-pill online';
+      badge.innerHTML = '<span class="backend-dot"></span><span>WEB ENGINE</span>';
+      badge.title = 'Running in Interactive Web Mode (Native C99 Backend available locally)';
     } else {
       badge.className = 'backend-pill offline';
       badge.innerHTML = '<span class="backend-dot"></span><span>LOCAL JS</span>';
@@ -58,6 +74,8 @@ class CBackendClient {
   }
 
   async request(path, method = 'GET', payload = null) {
+    if (this.staticMode) return null;
+
     try {
       const opts = {
         method,

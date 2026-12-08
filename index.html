@@ -72,6 +72,14 @@ body{display:block;letter-spacing:0}
 @media(max-width:800px){.canvas-grid-split{grid-template-columns:minmax(0,1fr);gap:12px}.agency-controls-panel{padding:16px}.agency-action-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}.agency-action-item{font-size:13px;padding:9px 0}.agency-action-left{gap:6px}.action-circle-arrow{display:none}.nav-actions{gap:6px}#backend-status-badge{display:none}.lab-art{width:90px}.subnav-container{column-gap:14px;margin-bottom:14px}.subnav-btn{font-size:13px;padding:6px 0}.canvas-title{font-size:18px}.canvas-header{gap:8px}.canvas-stats-row{row-gap:5px}.stat-pill{font-size:12px}.speed-selector:before{content:none}.interactive-stage{padding:18px 10px 72px;min-height:440px}.infix-stage-split,.sparse-stage-split{grid-template-columns:minmax(0,1fr)}.stage-narration{padding:10px 12px}.canvas-card-massive{margin-bottom:14px}.panel-header-label{margin-bottom:8px}}
 @media(max-width:620px){.navbar-pill{padding:11px 4%;gap:8px;min-height:0}.brand-badge{font-size:17px;gap:6px}.brand-badge svg{width:28px;height:28px}.app-container{padding:14px 4% 36px}.lab-art{display:none}.lab-intro p{font-size:14px}.canvas-title-group{gap:6px}.canvas-module-badge{font-size:10px}.nav-actions .icon-btn,.speed-selector,.publish-pill-btn{font-size:12px;padding:0 7px;height:32px}.speed-slider{width:46px}.speed-selector{gap:4px}.nav-actions{flex-wrap:wrap}.agency-controls-panel .control-form-group{margin-top:12px}.hanoi-stage-wrapper{min-width:420px}.interactive-stage:has(.hanoi-stage-wrapper){align-items:flex-start}.agency-action-item .ti{display:none}.stack-vessel-outer{width:72%}.canvas-stats-row{display:flex;flex-wrap:wrap}.stat-pill{gap:3px;padding-right:5px}.lab-intro h1{font-size:32px}.agency-action-left{white-space:normal}.navbar-pill .publish-pill-btn{display:inline-flex}.subnav-container{flex-wrap:nowrap;overflow:auto}.lab-eyebrow{font-size:10px}}
 @media(max-width:420px){.speed-selector{order:3}.nav-actions{gap:4px}.speed-slider{width:38px}.brand-badge{font-size:16px}.agency-controls-panel{padding:13px}.canvas-title-group{flex-wrap:wrap}.lab-intro p{line-height:1.45}}
+
+/* Scale diagrams to their available column, including narrow laptop layouts. */
+.queue-stage-wrapper{padding:54px 0}.queue-track-container{width:100%;min-width:0;padding:0 4px;gap:0;border-color:#829c89}.queue-track-label-in{left:0;top:-66px}.queue-track-label-out{right:0;top:-66px}#queue-track{gap:clamp(3px,.6vw,9px)!important}.queue-node-pill{min-width:0;flex:0 1 80px;font-size:clamp(11px,2.7vw,15px);padding:0 2px}.queue-pointer-badge{padding:3px;font-size:9px}
+.hanoi-stage-wrapper{min-width:0;padding:0 0 24px}.hanoi-peg-col{width:32%;min-width:0}.hanoi-peg-col::after{width:98%}.peg-title-badge{white-space:nowrap;padding:4px 6px}
+.hanoi-disk[data-size="1"]{width:36%}.hanoi-disk[data-size="2"]{width:48%}.hanoi-disk[data-size="3"]{width:60%}.hanoi-disk[data-size="4"]{width:72%}.hanoi-disk[data-size="5"]{width:84%}.hanoi-disk[data-size="6"]{width:96%}
+.calc-equation-display,.recursion-call-card,.call-return-badge{color:var(--ink)}.active-call :is(.call-func-name,.call-modulo-detail,.call-return-badge),.call-return-badge.resolved{color:#fff}.recursion-call-card{flex-wrap:wrap;gap:6px}
+.agency-action-list>:is(.control-form-group,.segmented-pill-group,.presets-row,.panel-header-label,form){grid-column:1/-1}.segmented-pill-group{flex-wrap:wrap}.seg-pill-btn{white-space:nowrap;flex:1 0 auto}
+@media(max-width:800px){.agency-action-list:has(.segmented-pill-group,.presets-row){display:flex}.interactive-stage:has(.queue-stage-wrapper){min-height:320px}.queue-node-pill{height:44px}.canvas-title-group{gap:6px}.canvas-header{margin-bottom:12px}}
 </style>
 </head>
 <body>
@@ -189,7 +197,7 @@ body{display:block;letter-spacing:0}
         <div class="canvas-ambient-glow"></div>
         <div class="canvas-header">
           <div class="canvas-title-group">
-            <span class="canvas-module-badge">MODULE 1.1</span>
+            <span class="canvas-module-badge">Lab 1.1</span>
             <h2 class="canvas-title">Stack operations</h2>
           </div>
           <div class="canvas-stats-row">
@@ -287,7 +295,7 @@ body{display:block;letter-spacing:0}
         <div class="canvas-ambient-glow"></div>
         <div class="canvas-header">
           <div class="canvas-title-group">
-            <span class="canvas-module-badge">MODULE 1.2</span>
+            <span class="canvas-module-badge">Lab 1.2</span>
             <h2 class="canvas-title">Infix to Postfix Conversion (Shunting-Yard)</h2>
           </div>
           <div class="canvas-stats-row">
@@ -396,7 +404,7 @@ body{display:block;letter-spacing:0}
         <div class="canvas-ambient-glow"></div>
         <div class="canvas-header">
           <div class="canvas-title-group">
-            <span class="canvas-module-badge">MODULE 1.3</span>
+            <span class="canvas-module-badge">Lab 1.3</span>
             <h2 class="canvas-title">Suffix (Postfix) Expression Evaluation</h2>
           </div>
           <div class="canvas-stats-row">
@@ -497,7 +505,7 @@ body{display:block;letter-spacing:0}
         <div class="canvas-ambient-glow"></div>
         <div class="canvas-header">
           <div class="canvas-title-group">
-            <span class="canvas-module-badge">MODULE 1.4</span>
+            <span class="canvas-module-badge">Lab 1.4</span>
             <h2 class="canvas-title">Euclidean GCD Call Stack Visualizer</h2>
           </div>
           <div class="canvas-stats-row">
@@ -587,8 +595,8 @@ body{display:block;letter-spacing:0}
         <div class="canvas-ambient-glow"></div>
         <div class="canvas-header">
           <div class="canvas-title-group">
-            <span class="canvas-module-badge">MODULE 1.5</span>
-            <h2 class="canvas-title">Tower of Hanoi Recursive Simulator</h2>
+            
+            <h2 class="canvas-title">Recursive solution</h2>
           </div>
           <div class="canvas-stats-row">
             <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(2ⁿ) Time</strong></div>
@@ -683,8 +691,8 @@ body{display:block;letter-spacing:0}
         <div class="canvas-ambient-glow"></div>
         <div class="canvas-header">
           <div class="canvas-title-group">
-            <span class="canvas-module-badge">MODULE 02</span>
-            <h2 class="canvas-title">The Queue (FIFO) Horizontal Track</h2>
+            
+            <h2 class="canvas-title">Queue operations (FIFO)</h2>
           </div>
           <div class="canvas-stats-row">
             <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(1) Enqueue/Dequeue</strong></div>
@@ -796,8 +804,8 @@ body{display:block;letter-spacing:0}
         <div class="canvas-ambient-glow"></div>
         <div class="canvas-header">
           <div class="canvas-title-group">
-            <span class="canvas-module-badge">MODULE 03</span>
-            <h2 class="canvas-title">Singly Linked List with Dynamic Pointers</h2>
+            
+            <h2 class="canvas-title">Nodes and pointers</h2>
           </div>
           <div class="canvas-stats-row">
             <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(1) Head, O(N) Tail</strong></div>
@@ -898,8 +906,8 @@ body{display:block;letter-spacing:0}
         <div class="canvas-ambient-glow"></div>
         <div class="canvas-header">
           <div class="canvas-title-group">
-            <span class="canvas-module-badge">MODULE 05</span>
-            <h2 class="canvas-title">Sparse Matrix &amp; Triplet Fast Transpose</h2>
+            
+            <h2 class="canvas-title">Triplets and fast transpose</h2>
           </div>
           <div class="canvas-stats-row">
             <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(cols + NZ)</strong></div>
@@ -980,8 +988,8 @@ body{display:block;letter-spacing:0}
         <div class="canvas-ambient-glow"></div>
         <div class="canvas-header">
           <div class="canvas-title-group">
-            <span class="canvas-module-badge">MODULE 06</span>
-            <h2 class="canvas-title">Circular Singly Linked List (CSLL)</h2>
+            
+            <h2 class="canvas-title">Circular links</h2>
           </div>
           <div class="canvas-stats-row">
             <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(1) Head / O(N) Tail</strong></div>
@@ -1066,8 +1074,8 @@ body{display:block;letter-spacing:0}
         <div class="canvas-ambient-glow"></div>
         <div class="canvas-header">
           <div class="canvas-title-group">
-            <span class="canvas-module-badge">MODULE 07</span>
-            <h2 class="canvas-title">Graph Traversal (BFS &amp; DFS)</h2>
+            
+            <h2 class="canvas-title">Breadth-first and depth-first search</h2>
           </div>
           <div class="canvas-stats-row">
             <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(V + E)</strong></div>
@@ -1155,8 +1163,8 @@ body{display:block;letter-spacing:0}
         <div class="canvas-ambient-glow"></div>
         <div class="canvas-header">
           <div class="canvas-title-group">
-            <span class="canvas-module-badge">MODULE 08</span>
-            <h2 class="canvas-title">Binary Tree (BT) &amp; Classic Traversals</h2>
+            
+            <h2 class="canvas-title">Tree traversals</h2>
           </div>
           <div class="canvas-stats-row">
             <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(N) Traversal</strong></div>
@@ -1229,8 +1237,8 @@ body{display:block;letter-spacing:0}
         <div class="canvas-ambient-glow"></div>
         <div class="canvas-header">
           <div class="canvas-title-group">
-            <span class="canvas-module-badge">MODULE 09</span>
-            <h2 class="canvas-title">Binary Search Tree (BST)</h2>
+            
+            <h2 class="canvas-title">Insert, delete and search</h2>
           </div>
           <div class="canvas-stats-row">
             <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(h) Search/Insert</strong></div>
@@ -1305,8 +1313,8 @@ body{display:block;letter-spacing:0}
         <div class="canvas-ambient-glow"></div>
         <div class="canvas-header">
           <div class="canvas-title-group">
-            <span class="canvas-module-badge">MODULE 10</span>
-            <h2 class="canvas-title">AVL Self-Balancing Tree (LL / RR / LR / RL)</h2>
+            
+            <h2 class="canvas-title">Balancing and rotations</h2>
           </div>
           <div class="canvas-stats-row">
             <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(log N) Guaranteed</strong></div>

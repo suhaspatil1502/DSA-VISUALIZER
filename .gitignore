@@ -39,6 +39,9 @@ env/
 *.o
 backend/dsa_server
 
+# Static staging output
+_site/
+
 # IDE & Editor files
 .vscode/
 .idea/

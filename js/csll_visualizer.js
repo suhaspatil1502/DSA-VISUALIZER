@@ -161,10 +161,15 @@ class CSLLVisualizer {
     }
 
     if (this.nodes.length >= this.maxNodes) return this.triggerAlert(`Max CSLL capacity (${this.maxNodes}) reached!`);
-    this.nodes.unshift({ data: val, addr: this.fakeAddr() });
+    const addr = this.fakeAddr();
+    this.nodes.unshift({ data: val, addr });
     this.syncLocalLinks();
     window.soundEngine.push();
     this.render();
+    const el = document.getElementById('csll-node-0');
+    if (el) el.classList.add('anim-materialize');
+    window.app.showToast(`Inserted ${val} at HEAD (${addr})`, 'success');
+    window.app.setNarration(`CSLL INSERT HEAD: Allocated <strong>${val}</strong> (${addr}) and relinked <code>tail->next</code> to new HEAD.`);
   }
 
   async insertTail(value) {
@@ -186,10 +191,15 @@ class CSLLVisualizer {
     }
 
     if (this.nodes.length >= this.maxNodes) return this.triggerAlert(`Max CSLL capacity (${this.maxNodes}) reached!`);
-    this.nodes.push({ data: val, addr: this.fakeAddr() });
+    const addr = this.fakeAddr();
+    this.nodes.push({ data: val, addr });
     this.syncLocalLinks();
     window.soundEngine.push();
     this.render();
+    const el = document.getElementById(`csll-node-${this.nodes.length - 1}`);
+    if (el) el.classList.add('anim-materialize');
+    window.app.showToast(`Inserted ${val} at TAIL (${addr})`, 'success');
+    window.app.setNarration(`CSLL INSERT TAIL: Appended <strong>${val}</strong> (${addr}) with circular pointer back to HEAD.`);
   }
 
   async insertAtIndex(value, index) {
@@ -217,10 +227,15 @@ class CSLLVisualizer {
 
     if (idx < 0 || idx > this.nodes.length) return this.triggerAlert(`Invalid index (0..${this.nodes.length})`);
     if (this.nodes.length >= this.maxNodes) return this.triggerAlert(`Max CSLL capacity (${this.maxNodes}) reached!`);
-    this.nodes.splice(idx, 0, { data: val, addr: this.fakeAddr() });
+    const addr = this.fakeAddr();
+    this.nodes.splice(idx, 0, { data: val, addr });
     this.syncLocalLinks();
     window.soundEngine.push();
     this.render();
+    const el = document.getElementById(`csll-node-${idx}`);
+    if (el) el.classList.add('anim-materialize');
+    window.app.showToast(`Inserted ${val} at [${idx}]`, 'success');
+    window.app.setNarration(`CSLL INSERT AT [${idx}]: Spliced <strong>${val}</strong> (${addr}).`);
   }
 
   async deleteHead() {
@@ -239,10 +254,17 @@ class CSLLVisualizer {
       return;
     }
     if (this.nodes.length === 0) return this.triggerAlert('CSLL Underflow: list is empty!');
-    this.nodes.shift();
-    this.syncLocalLinks();
     window.soundEngine.pop();
-    this.render();
+    const el = document.getElementById('csll-node-0');
+    if (el) el.classList.add('anim-dissolve');
+    const val = this.nodes[0].data;
+    window.app.setNarration(`CSLL DELETE HEAD: Removed <strong>${val}</strong> and updated <code>tail->next</code>.`);
+    setTimeout(() => {
+      this.nodes.shift();
+      this.syncLocalLinks();
+      this.render();
+      window.app.showToast(`Deleted HEAD (${val})`, 'info');
+    }, 280);
   }
 
   async deleteTail() {
@@ -261,10 +283,17 @@ class CSLLVisualizer {
       return;
     }
     if (this.nodes.length === 0) return this.triggerAlert('CSLL Underflow: list is empty!');
-    this.nodes.pop();
-    this.syncLocalLinks();
     window.soundEngine.pop();
-    this.render();
+    const el = document.getElementById(`csll-node-${this.nodes.length - 1}`);
+    if (el) el.classList.add('anim-dissolve');
+    const val = this.nodes[this.nodes.length - 1].data;
+    window.app.setNarration(`CSLL DELETE TAIL: Removed <strong>${val}</strong> and relinked new TAIL to HEAD.`);
+    setTimeout(() => {
+      this.nodes.pop();
+      this.syncLocalLinks();
+      this.render();
+      window.app.showToast(`Deleted TAIL (${val})`, 'info');
+    }, 280);
   }
 
   async traverseCircular() {

@@ -11,7 +11,7 @@ const foundAssets = [];
 
 while ((match = regex.exec(html)) !== null) {
   const asset = match[1];
-  if (asset.startsWith('http://') || asset.startsWith('https://')) {
+  if (asset.startsWith('http://') || asset.startsWith('https://') || asset.startsWith('data:')) {
     continue;
   }
   foundAssets.push(asset);

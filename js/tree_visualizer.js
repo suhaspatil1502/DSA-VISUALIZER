@@ -391,9 +391,31 @@ class BSTVisualizer {
     }
 
     if (localTreeStats(this.tree).count >= this.maxNodes) return this.triggerAlert('Max BST capacity reached!');
-    this.insertLocal(val);
+    let duplicate = false;
+    const checkDup = (n) => {
+      if (!n) return;
+      if (n.data === val) duplicate = true;
+      else if (val < n.data) checkDup(n.left);
+      else checkDup(n.right);
+    };
+    checkDup(this.tree);
+    if (duplicate) return this.triggerAlert(`Value ${val} already exists in BST (duplicates disallowed).`);
+
+    const prevTree = JSON.parse(JSON.stringify(this.tree));
+    const path = this.insertLocal(val);
+    this.isAnimating = true;
+    const newTree = this.tree;
+    this.tree = prevTree;
+    for (let i = 0; i < path.length; i++) {
+      this.render({ activeVals: path.slice(0, i + 1) });
+      window.soundEngine.click();
+      await new Promise((r) => setTimeout(r, Math.max(180, 420 / window.app.speed)));
+    }
+    this.tree = newTree;
     window.soundEngine.push();
     this.render({ foundVals: [val] });
+    window.app.setNarration(`BST INSERT: Inserted <strong>${val}</strong> along path [${path.concat(val).join(' → ')}].`);
+    this.isAnimating = false;
   }
 
   async search(value) {
@@ -673,13 +695,25 @@ class AVLVisualizer {
     }
 
     if (localTreeStats(this.tree).count >= this.maxNodes) return this.triggerAlert('Max AVL capacity reached!');
+    let duplicate = false;
+    const checkDup = (n) => {
+      if (!n) return;
+      if (n.data === val) duplicate = true;
+      else if (val < n.data) checkDup(n.left);
+      else checkDup(n.right);
+    };
+    checkDup(this.tree);
+    if (duplicate) return this.triggerAlert(`Value ${val} already exists in AVL Tree.`);
+
     const { rot, pivot } = this.insertLocal(val);
     this.lastRotation = rot;
     if (rot !== 'NONE') {
       window.soundEngine.merge();
       window.app.showToast(`⚖️ ${rot} Rotation at pivot ${pivot}!`, 'info');
+      window.app.setNarration(`AVL INSERT: Inserted <strong>${val}</strong> -> Rebalanced via <strong>${rot} Rotation</strong> at pivot <strong>${pivot}</strong>.`);
     } else {
       window.soundEngine.push();
+      window.app.setNarration(`AVL INSERT: Inserted <strong>${val}</strong>. Tree remains AVL-balanced (|BF| <= 1).`);
     }
     this.render({ foundVals: [val], rotatedVals: rot !== 'NONE' ? [pivot] : [] });
   }

@@ -3,30 +3,85 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Premium DSA Visualizer & Simulator</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2718%27 fill=%27%230C0E15%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716%27 fill=%27%237B61FF%27/%3E%3C/svg%3E">
+  <title>DSA Lab · Data Structures & Algorithms</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2718%27 fill=%27%23205844%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2716%27 fill=%27%23e6b184%27/%3E%3C/svg%3E">
 
-  <!-- Google Fonts: Syne, Plus Jakarta Sans, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
 
-  <!-- Stylesheets -->
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/visualizer.css">
   <link rel="stylesheet" href="css/animations.css">
+  <style>
+/* DSA Lab — adapted from Tabler's vertical dashboard (MIT, https://github.com/tabler/tabler). */
+@import url('https://cdn.jsdelivr.net/npm/@tabler/core@1.4.0/dist/css/tabler.min.css') layer(tabler);
+@import url('https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css');
+:root{
+ --ink:#19342e;--pine:#205844;--soft:#e4eee6;--line:#d8ded6;--paper:#f6f6f0;--rust:#9f4b2a;
+ --bg-app:var(--paper);--bg-app-subtle:#e9ede5;--text-primary:var(--ink);--text-secondary:#486059;--text-muted:#60746a;--border-light:var(--line);
+ --canvas-bg:#fff;--canvas-card:#fff;--canvas-card-elevated:#e8efe8;--canvas-border:var(--line);--canvas-border-focus:var(--pine);--canvas-text:var(--ink);--canvas-text-dim:#475d54;--canvas-text-muted:#596f64;
+ --accent-purple:var(--pine);--accent-purple-light:#27624c;--accent-purple-subtle:var(--soft);--accent-gradient:var(--pine);--accent-gradient-dark:#ecf1ea;--accent-purple-glow:transparent;
+ --color-success:#336448;--color-warning:#97511c;--color-error:#a33f36;--color-info:#385f77;
+ --radius-full:7px;--radius-sm:6px;--radius-md:8px;--radius-lg:12px;--radius-xl:14px;
+ --font-body:'DM Sans','Segoe UI',sans-serif;--font-display:'Source Serif 4',Georgia,serif;--font-mono:'IBM Plex Mono',Consolas,monospace;
+ --shadow-canvas:none;--shadow-card:none;--shadow-purple-sm:none;--shadow-purple-glow:none;--shadow-pill:none;
+}
+body::before,body::after,.canvas-ambient-glow,.navbar-pill .nav-tabs,.subnav-badge,.action-index{display:none}
+body *{box-shadow:none!important;text-shadow:none!important}
+body{display:block;letter-spacing:0}
+:focus-visible{outline:3px solid #b56a40;outline-offset:2px}
+.navbar-wrapper{position:relative;top:0;background:#fff;border-bottom:1px solid var(--line);margin:0}
+.navbar-pill{max-width:1560px;width:100%;padding:14px 3%;justify-content:space-between;border:0;border-radius:0;min-height:68px;flex-wrap:wrap;backdrop-filter:none}
+.brand-badge{background:none;color:var(--ink);padding:0;gap:11px;font-size:21px;letter-spacing:-.8px}
+.brand-badge svg{width:35px;height:35px}.nav-actions{border:0;gap:12px;padding:0}
+.icon-btn,.publish-pill-btn,.speed-selector,.icon-btn.active,#backend-status-badge{border:1px solid var(--line);background:white;color:var(--ink);height:35px;padding:0 12px;font:600 13px var(--font-body);border-radius:7px}
+#backend-status-badge{background:none!important;border:0!important;color:#53675d!important;font-size:11px;letter-spacing:.04em}.backend-dot{background:var(--pine)!important}
+.speed-selector:before{content:'Speed';margin-right:5px}.speed-slider{accent-color:var(--pine);background:#dbe3dc}.icon-btn{width:auto}.publish-pill-btn:hover,.icon-btn:hover{background:var(--soft);color:var(--ink);transform:none}
+.app-container{max-width:1560px;padding:32px 3% 48px;display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:clamp(20px,3vw,52px);align-items:start;grid-template-rows:auto auto 1fr}
+.app-container>section,.subnav-container,.lab-intro{grid-column:2;min-width:0}
+#syllabus-dock{grid-row:1/10;grid-column:1;display:flex;flex-direction:column;align-items:stretch;gap:3px;background:none;padding:0 16px 0 0;border:0;border-right:1px solid var(--line);border-radius:0;backdrop-filter:none;position:relative;width:auto;inset:auto;min-height:0}
+.lab-label,.panel-header-label,.canvas-module-badge,.lab-eyebrow{font:600 11px/1.5 var(--font-mono);letter-spacing:.11em;text-transform:uppercase;color:#536a5c}
+.lab-label{margin:16px 12px 7px}.lab-label:first-child{margin-top:3px}
+.syllabus-pill.nav-link{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;background:none;border:0;color:#3d534a;justify-content:flex-start;font:500 14px/1.35 var(--font-body);text-align:left;white-space:nowrap}
+.syllabus-pill .ti{font-size:19px}.syllabus-pill.nav-link:hover{background:#e6ebe3;transform:none}.syllabus-pill.nav-link.active{background:var(--pine);color:#fff;font-weight:600}.syllabus-pill.nav-link .syl-num{font:11px var(--font-mono);color:inherit;opacity:.78;margin-left:auto;background:none;padding:0}
+.lab-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.lab-eyebrow{color:var(--rust)}
+.lab-intro h1{font:600 clamp(30px,3.45vw,52px)/1.12 var(--font-display);letter-spacing:-.045em;margin:5px 0 7px;color:var(--ink)}
+.lab-intro p{color:#52665e;font-size:15px;line-height:1.6;max-width:66ch;margin:0}.lab-art{width:158px;flex:none}
+.subnav-container{padding:0;gap:20px;border-bottom:1px solid #ccd6cc;margin-bottom:22px;scrollbar-width:thin;flex-wrap:wrap;row-gap:2px}
+.subnav-btn,.subnav-btn.active,.subnav-btn:hover{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;transform:none;padding:10px 1px;color:#55675e;font-size:14px}.subnav-btn.active,.subnav-btn:hover{color:var(--pine);border-color:var(--pine)}
+.canvas-card-massive{background:none;padding:0;border:0;border-radius:0;overflow:visible}.canvas-header{padding:0;margin:0 0 16px;gap:12px;flex-wrap:wrap;border:0}.canvas-title-group{gap:10px;flex-wrap:wrap}.canvas-title{font:650 21px/1.3 var(--font-body);color:var(--ink);letter-spacing:-.035em;margin:0}.canvas-module-badge{background:var(--soft);padding:4px 7px;border:0;letter-spacing:.04em}
+.canvas-stats-row{flex-wrap:wrap;gap:8px}.stat-pill{background:none;color:#57685f;padding:0 9px 0 0;border:0;border-right:1px solid #bdc9bf;border-radius:0;gap:5px;font-size:13px}.stat-pill:last-child{border:0}.stat-pill strong{color:var(--pine)!important}
+.canvas-grid-split{grid-template-columns:minmax(286px,31%) minmax(0,1fr);gap:18px;min-height:0}.canvas-grid-split>*{min-width:0}
+.agency-controls-panel{padding:22px;background:white}.panel-header-label{margin-bottom:13px}.agency-action-list{gap:0}.agency-action-item{background:white;border:0;border-radius:0;border-bottom:1px solid #e6eae3;padding:12px 3px;font-weight:500;line-height:1.4;gap:6px;text-align:left;width:100%}
+.agency-action-item:hover{background:#f1f5ef;color:var(--pine);transform:none}.action-circle-arrow,.agency-action-item:hover .action-circle-arrow{width:24px;height:24px;background:none;color:var(--pine);border:0;transform:none;font-size:17px}.agency-action-left{gap:10px}.agency-action-left i{font-size:18px;color:var(--pine)}
+.pill-input-wrapper,.pill-input-wrapper:focus-within{background:white;border:1px solid #bccbc1;padding:4px 4px 4px 11px}.pill-input-wrapper:focus-within{border-color:var(--pine)}.pill-input,select.pill-input option{background:white!important;color:var(--ink)!important;min-width:0;font:14px var(--font-body)}.pill-input::placeholder{color:#647369}
+.pill-submit-btn,.seg-pill-btn.active,.narration-badge{background:var(--pine);color:white;white-space:nowrap}.pill-submit-btn{padding:10px 15px;font-size:14px;line-height:1.3}.pill-submit-btn:hover{background:#143e30;transform:none}.control-form-group{border:0;margin-top:18px;padding-top:0}.presets-row{flex-wrap:wrap}.preset-chip,.segmented-pill-group{background:#f3f6f1;color:var(--pine);border:1px solid var(--line);font-weight:500}.preset-chip{padding:8px 10px;font-size:12px}.preset-chip:hover,.seg-pill-btn:hover{background:var(--soft);color:var(--ink)}
+.interactive-stage{background-color:#fcfdf9;background-image:radial-gradient(#cfd9cd .8px,transparent 1px);background-size:18px 18px;min-height:458px;padding:22px 18px 68px;overflow:auto}.interactive-stage *{filter:none!important}.stage-narration{bottom:0;left:0;right:0;background:#eff4ed;border:0;border-top:1px solid var(--line);border-radius:0;min-height:50px;padding:13px 18px;color:#344d41;line-height:1.55}.narration-badge{font:600 11px var(--font-mono);padding:4px 7px;letter-spacing:.06em}.narration-content{overflow-wrap:anywhere}.narration-content strong{color:var(--pine)!important}
+.stack-stage-wrapper{justify-content:center;padding:0 0 0 22px}.stack-vessel-outer{width:min(238px,80%);height:340px;padding:12px;gap:8px;border:2px solid #809a89;border-top:0;border-bottom:4px solid var(--pine);border-radius:0 0 10px 10px;background:repeating-linear-gradient(to top,#e6eee5 0 1px,transparent 1px 52px),#f5f8f2;background-position:0 -8px}.stack-ruler{flex-direction:column;top:13px;bottom:13px;left:-40px;color:#576e61;font-size:12px;justify-content:space-around}
+#stack-vessel:not(:has(.stack-node-pill))::after{content:'Empty stack';position:absolute;inset:0;display:grid;place-items:center;color:#607568;font:500 14px var(--font-body)}
+.stack-node-pill,.queue-node-pill{background:#416954;color:white;border:0}.stack-node-pill.top-node{background:var(--rust);color:white}.node-top-tag,.node-idx-badge,.queue-node-idx{color:white;background:#ffffff24}.stream-card,.op-stack-vessel,.output-display-board,.calc-chamber-card,.queue-track-container,.sparse-grid-wrapper,.triplet-table-card,.graph-tape-box,.tree-output-strip,.ll-cell-next,.token-pill,.sparse-cell,.mini-pill{background:#f1f5ef;color:var(--ink);border-color:#bfccbf}
+.ll-cell-data,.ll-cell-next,.ll-null-badge,.cell-coord,.triplet-table td,.call-func-name,.peg-title-badge,.token-pill.operator,.mini-pill.order-pill{color:var(--ink)}.ll-connector-arrow,.queue-track-label-in,.queue-track-label-out,.graph-tape-label,.triplet-table th,.stream-card-title{color:var(--pine)}
+.sparse-cell.nonzero,.token-pill.current,.recursion-call-card.active-call,.ll-node-card.active-traversal .ll-cell-data{background:var(--pine);color:white}.sparse-cell.matched,.triplet-row.matched td,.ll-node-card.found-highlight .ll-cell-data{background:var(--rust);color:white}.sparse-cell.nonzero .cell-coord{color:white}.token-pill.operator:not(.current),.token-pill.bracket:not(.current){background:#eddcca;color:#71391e}
+.hanoi-peg-col::before,.hanoi-peg-col::after{background:#94a99b}.hanoi-disk[data-size]{background:#436957;color:white}.hanoi-disk[data-size='1']{background:#984829}.hanoi-disk[data-size='2']{background:#976536}.hanoi-disk[data-size='3']{background:#70683a}.hanoi-disk[data-size='4']{background:#546a47}.hanoi-disk[data-size='6']{background:#214737}
+.graph-edge,.tree-edge{stroke:#809989}.graph-node circle,.tree-node circle{stroke:#527963;fill:#e1ece2}.graph-node text,.tree-node text.node-val-text{fill:var(--ink)}.graph-node.visited circle{fill:#a9c9b2}.graph-node.current circle,.tree-node.active circle,.tree-node.found circle,.tree-node.rotated circle{fill:var(--pine);stroke:white}.tree-node.rotated circle,.tree-node.found circle{fill:var(--rust)}.graph-node.current text,.tree-node:is(.active,.found,.rotated) text.node-val-text{fill:#fff}.tree-bf-pill,.tree-bf-pill.warn{fill:#52351f}.tree-bf-bg,.tree-bf-bg.warn{fill:#f6e6d1;stroke:#bd9273}.tree-edge.highlighted,.graph-edge.active{stroke:var(--rust)}
+.modal-card,.agency-toast{background:#fff;color:var(--ink);--canvas-card:#f4f6f2}.modal-title,.modal-header,.modal-tab-btn{color:var(--ink)}.modal-tab-btn.active{background:var(--pine);color:white}.code-pre{background:#20352e;color:#f3f6ee}.modal-body{max-height:70vh}.modal-overlay{background:#142c2490}
+@media(max-width:1120px){.app-container{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;padding-top:18px}.app-container>section,.lab-intro,.subnav-container,#syllabus-dock{grid-column:1}#syllabus-dock{grid-row:1;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;border:0;padding:0 0 7px;margin-bottom:16px;scrollbar-width:thin;gap:5px;justify-content:flex-start}.syllabus-pill.nav-link{width:auto;flex:none;border:1px solid var(--line);background:white;padding:9px 12px}.lab-label,.syl-num{display:none}.lab-art{width:124px}.lab-intro{margin-bottom:14px}}
+@media(max-width:800px){.canvas-grid-split{grid-template-columns:minmax(0,1fr);gap:12px}.agency-controls-panel{padding:16px}.agency-action-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}.agency-action-item{font-size:13px;padding:9px 0}.agency-action-left{gap:6px}.action-circle-arrow{display:none}.nav-actions{gap:6px}#backend-status-badge{display:none}.lab-art{width:90px}.subnav-container{column-gap:14px;margin-bottom:14px}.subnav-btn{font-size:13px;padding:6px 0}.canvas-title{font-size:18px}.canvas-header{gap:8px}.canvas-stats-row{row-gap:5px}.stat-pill{font-size:12px}.speed-selector:before{content:none}.interactive-stage{padding:18px 10px 72px;min-height:440px}.infix-stage-split,.sparse-stage-split{grid-template-columns:minmax(0,1fr)}.stage-narration{padding:10px 12px}.canvas-card-massive{margin-bottom:14px}.panel-header-label{margin-bottom:8px}}
+@media(max-width:620px){.navbar-pill{padding:11px 4%;gap:8px;min-height:0}.brand-badge{font-size:17px;gap:6px}.brand-badge svg{width:28px;height:28px}.app-container{padding:14px 4% 36px}.lab-art{display:none}.lab-intro p{font-size:14px}.canvas-title-group{gap:6px}.canvas-module-badge{font-size:10px}.nav-actions .icon-btn,.speed-selector,.publish-pill-btn{font-size:12px;padding:0 7px;height:32px}.speed-slider{width:46px}.speed-selector{gap:4px}.nav-actions{flex-wrap:wrap}.agency-controls-panel .control-form-group{margin-top:12px}.hanoi-stage-wrapper{min-width:420px}.interactive-stage:has(.hanoi-stage-wrapper){align-items:flex-start}.agency-action-item .ti{display:none}.stack-vessel-outer{width:72%}.canvas-stats-row{display:flex;flex-wrap:wrap}.stat-pill{gap:3px;padding-right:5px}.lab-intro h1{font-size:32px}.agency-action-left{white-space:normal}.navbar-pill .publish-pill-btn{display:inline-flex}.subnav-container{flex-wrap:nowrap;overflow:auto}.lab-eyebrow{font-size:10px}}
+@media(max-width:420px){.speed-selector{order:3}.nav-actions{gap:4px}.speed-slider{width:38px}.brand-badge{font-size:16px}.agency-controls-panel{padding:13px}.canvas-title-group{flex-wrap:wrap}.lab-intro p{line-height:1.45}}
+</style>
 </head>
 <body>
 
   <!-- Floating Pill Navbar -->
   <div class="navbar-wrapper">
-    <nav class="navbar-pill">
+    <nav class="navbar-pill navbar" aria-label="Simulator tools">
       <!-- Agency Brand Badge -->
       <div class="brand-badge">
-        <span class="brand-badge-dot"></span>
-        <span>DSA • CORE / LABS</span>
+        <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#205844"/><path d="M6 21l12 6 12-6v4l-12 6-12-6z" fill="#aac5ae"/><path d="M6 15l12 6 12-6v4l-12 6-12-6z" fill="#f6f6ec"/><path d="M6 12l12-6 12 6-12 6z" fill="#e6b184"/></svg><span>DSA Lab</span>
       </div>
 
       <!-- Main Category Tabs -->
@@ -60,7 +115,7 @@
         <!-- Speed Control -->
         <div class="speed-selector" title="Animation Playback Speed">
           <span id="speed-val-display">1.0x</span>
-          <input type="range" id="global-speed-slider" class="speed-slider" min="0.5" max="2.5" step="0.25" value="1.0">
+          <input type="range" id="global-speed-slider" aria-label="Playback speed" class="speed-slider" min="0.5" max="2.5" step="0.25" value="1.0">
         </div>
 
         <!-- Audio Toggle -->
@@ -70,12 +125,12 @@
 
         <!-- Code Modal Inspector -->
         <button id="code-modal-btn" class="icon-btn" title="Inspect Algorithm Code">
-          &lt;/&gt;
+          &lt;/&gt; Code
         </button>
 
         <!-- Publish / Deploy Website -->
         <button id="publish-modal-btn" class="publish-pill-btn" title="Publish & Deploy Website">
-          <span>🚀 Publish</span>
+          <span>Publish</span>
         </button>
       </div>
     </nav>
@@ -83,58 +138,40 @@
 
   <div class="app-container">
 
-    <!-- Hero Header -->
-    <header class="hero-header">
-      <div class="hero-titles">
-        <div class="hero-subtitle">
-          <span>● BAML24304 • 10 Lab Modules</span>
-          <span>/ Native C99 Simulator</span>
-        </div>
-        <h1 class="hero-title">Data Structures &amp; Algorithms</h1>
-        <p class="hero-desc">
-          Complete 10-module interactive DSA lab visualizer powered by a native C99 backend: Stack, Tower of Hanoi, Queue, SLL, Sparse Matrix, CSLL, Graph Traversal (BFS/DFS), Binary Tree, BST &amp; AVL.
-        </p>
-      </div>
-
-      <!-- Overlapping Agency Stats Cluster -->
-      <div class="agency-stats-cluster">
-        <div class="overlap-circle c1" title="Linear: Stack, TOH, Queue">01–03</div>
-        <div class="overlap-circle c2" title="Linked & Matrix: SLL, Sparse, CSLL">04–06</div>
-        <div class="overlap-circle c3" title="Graphs & Trees: BFS/DFS, BT, BST, AVL">07–10</div>
-      </div>
-    </header>
-
-    <!-- 10-Module Syllabus Pill Dock -->
-    <div id="syllabus-dock" class="syllabus-dock">
-      <button class="syllabus-pill active" data-module="stack"><span class="syl-num">01</span><span>Stack</span></button>
-      <button class="syllabus-pill" data-module="toh"><span class="syl-num">02</span><span>TOH</span></button>
-      <button class="syllabus-pill" data-module="queue"><span class="syl-num">03</span><span>Queue</span></button>
-      <button class="syllabus-pill" data-module="linkedlist"><span class="syl-num">04</span><span>SLL</span></button>
-      <button class="syllabus-pill" data-module="sparse"><span class="syl-num">05</span><span>Sparse</span></button>
-      <button class="syllabus-pill" data-module="csll"><span class="syl-num">06</span><span>CSLL</span></button>
-      <button class="syllabus-pill" data-module="traversal"><span class="syl-num">07</span><span>Traversal</span></button>
-      <button class="syllabus-pill" data-module="bt"><span class="syl-num">08</span><span>BT</span></button>
-      <button class="syllabus-pill" data-module="bst"><span class="syl-num">09</span><span>BST</span></button>
-      <button class="syllabus-pill" data-module="avl"><span class="syl-num">10</span><span>AVL</span></button>
+    <header class="lab-intro"><div><div class="lab-eyebrow" id="lesson-number">Module 01 / 10</div><h1 id="lesson-title">Stack</h1><p id="lesson-hint">Push and pop values to see how the last item added leaves first.</p></div><svg class="lab-art" viewBox="0 0 168 102" aria-hidden="true" fill="none" stroke="#355a49" stroke-width="1.6" stroke-linejoin="round"><g transform="translate(0,0)"><path d="M13 69 76 48 135 66 73 89Z" fill="#8da996"/><path d="M13 69v7l60 20 62-23v-7L73 89z" fill="#476e59"/><path d="M73 89v7"/></g><g transform="translate(8,-19)"><path d="M13 69 76 48 135 66 73 89Z" fill="#e8d3af"/><path d="M13 69v7l60 20 62-23v-7L73 89z" fill="#bc7c52"/><path d="M73 89v7"/></g><g transform="translate(16,-38)"><path d="M13 69 76 48 135 66 73 89Z" fill="#fdfcf5"/><path d="M13 69v7l60 20 62-23v-7L73 89z" fill="#cbdcce"/><path d="M73 89v7"/></g><path d="m64 31 24-8m-12 12 24-8m-12 12 15-5"/><path d="M20 16v14m-7-7h14m124 48v10m-5-5h10" stroke="#ac572e"/></svg></header>
+    <div id="syllabus-dock" class="syllabus-dock navbar navbar-vertical" role="navigation" aria-label="Lab modules">
+      <div class="lab-label">Linear structures</div>
+      <button class="syllabus-pill nav-link active" data-module="stack" data-hint="Push and pop values to see how the last item added leaves first."><i aria-hidden="true" class="ti ti-stack-2"></i><span>Stack</span><span class="syl-num">01</span></button>
+      <button class="syllabus-pill nav-link" data-module="toh" data-hint="Move one disk at a time. A larger disk can never sit on a smaller one."><i aria-hidden="true" class="ti ti-pyramid"></i><span>Tower of Hanoi</span><span class="syl-num">02</span></button>
+      <button class="syllabus-pill nav-link" data-module="queue" data-hint="Add items at the rear and remove them from the front."><i aria-hidden="true" class="ti ti-layout-columns"></i><span>Queue</span><span class="syl-num">03</span></button>
+      <div class="lab-label">Lists & matrix</div>
+      <button class="syllabus-pill nav-link" data-module="linkedlist" data-hint="Follow the next pointer from each node to its neighbour."><i aria-hidden="true" class="ti ti-link"></i><span>Singly linked list</span><span class="syl-num">04</span></button>
+      <button class="syllabus-pill nav-link" data-module="sparse" data-hint="Compare a matrix with the list of its nonzero entries."><i aria-hidden="true" class="ti ti-grid-dots"></i><span>Sparse matrix</span><span class="syl-num">05</span></button>
+      <button class="syllabus-pill nav-link" data-module="csll" data-hint="Follow the last node’s pointer back to the head of the list."><i aria-hidden="true" class="ti ti-refresh"></i><span>Circular list</span><span class="syl-num">06</span></button>
+      <div class="lab-label">Graphs & trees</div>
+      <button class="syllabus-pill nav-link" data-module="traversal" data-hint="Compare how breadth-first and depth-first search visit the same graph."><i aria-hidden="true" class="ti ti-affiliate"></i><span>Graph traversal</span><span class="syl-num">07</span></button>
+      <button class="syllabus-pill nav-link" data-module="bt" data-hint="Explore how traversal order changes the sequence of visited nodes."><i aria-hidden="true" class="ti ti-binary-tree"></i><span>Binary tree</span><span class="syl-num">08</span></button>
+      <button class="syllabus-pill nav-link" data-module="bst" data-hint="Follow smaller keys to the left and larger keys to the right."><i aria-hidden="true" class="ti ti-binary-tree-2"></i><span>Binary search tree</span><span class="syl-num">09</span></button>
+      <button class="syllabus-pill nav-link" data-module="avl" data-hint="Watch rotations restore balance after a change to the tree."><i aria-hidden="true" class="ti ti-scale"></i><span>AVL tree</span><span class="syl-num">10</span></button>
     </div>
 
     <!-- Sub-Navigation for Stack Options (Shown when Stack is active) -->
     <div id="stack-subnav-wrapper" class="subnav-container">
       <button class="subnav-btn active" data-suboption="1.1">
         <span class="subnav-badge">1.1</span>
-        <span>Core Stack Operations</span>
+        <span>Operations</span>
       </button>
       <button class="subnav-btn" data-suboption="1.2">
         <span class="subnav-badge">1.2</span>
-        <span>Infix → Postfix Conversion</span>
+        <span>Infix → Postfix</span>
       </button>
       <button class="subnav-btn" data-suboption="1.3">
         <span class="subnav-badge">1.3</span>
-        <span>Suffix (Postfix) Evaluation</span>
+        <span>Postfix evaluation</span>
       </button>
       <button class="subnav-btn" data-suboption="1.4">
         <span class="subnav-badge">1.4</span>
-        <span>Greatest Common Divisor (GCD)</span>
+        <span>GCD</span>
       </button>
       <button class="subnav-btn" data-suboption="1.5">
         <span class="subnav-badge">1.5</span>
@@ -153,7 +190,7 @@
         <div class="canvas-header">
           <div class="canvas-title-group">
             <span class="canvas-module-badge">MODULE 1.1</span>
-            <h2 class="canvas-title">Core Stack Operations (LIFO)</h2>
+            <h2 class="canvas-title">Stack operations</h2>
           </div>
           <div class="canvas-stats-row">
             <div class="stat-pill">Big-O: <strong style="color:var(--accent-purple-light)">O(1) Push/Pop</strong></div>
@@ -164,48 +201,48 @@
 
         <div class="canvas-grid-split">
           <!-- Agency Controls Panel -->
-          <div class="agency-controls-panel">
-            <div class="panel-header-label">Algorithm Operations</div>
+          <div class="agency-controls-panel card">
+            <div class="panel-header-label">Controls</div>
 
             <!-- Form: Push custom value -->
             <form onsubmit="event.preventDefault(); window.stackCore.push(document.getElementById('stack-push-input').value); document.getElementById('stack-push-input').value='';">
               <div class="pill-input-wrapper">
-                <input type="number" id="stack-push-input" class="pill-input" placeholder="Enter node value (e.g. 42)">
-                <button type="submit" class="pill-submit-btn">Push ↗</button>
+                <input type="number" id="stack-push-input" aria-label="Stack value" class="pill-input" placeholder="Enter a value">
+                <button type="submit" class="pill-submit-btn btn btn-primary">Push</button>
               </div>
             </form>
 
             <div class="agency-action-list">
               <div class="agency-action-item" onclick="window.stackCore.push()">
                 <div class="agency-action-left">
-                  <span class="action-index">01</span>
-                  <span>Push Random Node</span>
+                  <i aria-hidden="true" class="ti ti-dice-5"></i>
+                  <span>Push random value</span>
                 </div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div class="agency-action-item" onclick="window.stackCore.pop()">
                 <div class="agency-action-left">
-                  <span class="action-index">02</span>
-                  <span>Pop Top Element</span>
+                  <i aria-hidden="true" class="ti ti-arrow-up"></i>
+                  <span>Pop top value</span>
                 </div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div class="agency-action-item" onclick="window.stackCore.peek()">
                 <div class="agency-action-left">
-                  <span class="action-index">03</span>
-                  <span>Peek / Display Top</span>
+                  <i aria-hidden="true" class="ti ti-eye"></i>
+                  <span>Peek at top</span>
                 </div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div class="agency-action-item" onclick="window.stackCore.clear()">
                 <div class="agency-action-left">
-                  <span class="action-index">04</span>
-                  <span>Reset / Clear Vessel</span>
+                  <i aria-hidden="true" class="ti ti-trash"></i>
+                  <span>Clear stack</span>
                 </div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
             </div>
 
@@ -213,13 +250,13 @@
               <div class="panel-header-label">Sample Presets</div>
               <div class="presets-row">
                 <span class="preset-chip" onclick="window.stackCore.loadPreset([10, 25, 40])">Load [10, 25, 40]</span>
-                <span class="preset-chip" onclick="window.stackCore.loadPreset([7, 14, 21, 28, 35])">Load 5 Multiples</span>
+                <span class="preset-chip" onclick="window.stackCore.loadPreset([7, 14, 21, 28, 35])">Multiples of 7</span>
               </div>
             </div>
           </div>
 
           <!-- Interactive Stage -->
-          <div class="interactive-stage">
+          <div class="interactive-stage card">
             <div class="stack-stage-wrapper">
               <div id="stack-vessel" class="stack-vessel-outer">
                 <div class="stack-ruler">
@@ -261,12 +298,12 @@
 
         <div class="canvas-grid-split">
           <!-- Agency Controls -->
-          <div class="agency-controls-panel">
+          <div class="agency-controls-panel card">
             <div class="panel-header-label">Infix Expression Input</div>
             <form onsubmit="event.preventDefault(); window.infixPostfix.setExpression(document.getElementById('infix-expr-input').value);">
               <div class="pill-input-wrapper">
                 <input type="text" id="infix-expr-input" class="pill-input" placeholder="(A+B)*(C-D)">
-                <button type="submit" class="pill-submit-btn">Load ↗</button>
+                <button type="submit" class="pill-submit-btn btn btn-primary">Load</button>
               </div>
             </form>
 
@@ -313,7 +350,7 @@
           </div>
 
           <!-- Interactive Stage: Split Screen -->
-          <div class="interactive-stage">
+          <div class="interactive-stage card">
             <div class="infix-stage-split">
               <!-- Left: Input Tokens -->
               <div class="stream-card">
@@ -370,12 +407,12 @@
 
         <div class="canvas-grid-split">
           <!-- Agency Controls -->
-          <div class="agency-controls-panel">
+          <div class="agency-controls-panel card">
             <div class="panel-header-label">Postfix Expression Input</div>
             <form onsubmit="event.preventDefault(); window.postfixEval.setExpression(document.getElementById('postfix-expr-input').value);">
               <div class="pill-input-wrapper">
                 <input type="text" id="postfix-expr-input" class="pill-input" placeholder="5 3 + 8 2 - *">
-                <button type="submit" class="pill-submit-btn">Load ↗</button>
+                <button type="submit" class="pill-submit-btn btn btn-primary">Load</button>
               </div>
             </form>
 
@@ -422,7 +459,7 @@
           </div>
 
           <!-- Interactive Stage -->
-          <div class="interactive-stage">
+          <div class="interactive-stage card">
             <div style="width: 100%; margin-bottom: 16px;">
               <div style="font-size: 11px; font-weight:700; color:var(--canvas-text-dim); text-transform:uppercase; margin-bottom: 8px;">Scanned Token Stream</div>
               <div id="eval-tokens-tape" class="tokens-tape" style="min-height: auto;"></div>
@@ -471,13 +508,13 @@
 
         <div class="canvas-grid-split">
           <!-- Agency Controls -->
-          <div class="agency-controls-panel">
+          <div class="agency-controls-panel card">
             <div class="panel-header-label">Parameters (A and B)</div>
             <form onsubmit="event.preventDefault(); window.gcdVisualizer.setInputs(document.getElementById('gcd-input-a').value, document.getElementById('gcd-input-b').value);">
               <div class="pill-input-wrapper">
                 <input type="number" id="gcd-input-a" class="pill-input" placeholder="A (e.g. 48)" style="width:50%;">
                 <input type="number" id="gcd-input-b" class="pill-input" placeholder="B (e.g. 18)" style="width:50%; border-left:1px solid rgba(255,255,255,0.1); padding-left:12px;">
-                <button type="submit" class="pill-submit-btn">Run ↗</button>
+                <button type="submit" class="pill-submit-btn btn btn-primary">Run</button>
               </div>
             </form>
 
@@ -524,7 +561,7 @@
           </div>
 
           <!-- Interactive Stage -->
-          <div class="interactive-stage">
+          <div class="interactive-stage card">
             <div class="gcd-stage-wrapper">
               <div style="font-size:12px; font-weight:700; color:var(--canvas-text-dim); text-transform:uppercase; margin-bottom:12px; width:100%;">
                 Recursion Call Stack Frames
@@ -562,7 +599,7 @@
 
         <div class="canvas-grid-split">
           <!-- Agency Controls -->
-          <div class="agency-controls-panel">
+          <div class="agency-controls-panel card">
             <div class="panel-header-label">Number of Disks (3 - 6)</div>
             <div class="pill-input-wrapper">
               <select id="hanoi-disk-count" class="pill-input" onchange="window.towerOfHanoi.setDiskCount(this.value)" style="background:transparent; color:#fff; cursor:pointer;">
@@ -609,7 +646,7 @@
           </div>
 
           <!-- Interactive Stage -->
-          <div class="interactive-stage">
+          <div class="interactive-stage card">
             <div class="hanoi-stage-wrapper">
               <!-- Peg A -->
               <div id="hanoi-peg-A" class="hanoi-peg-col">
@@ -659,14 +696,14 @@
 
         <div class="canvas-grid-split">
           <!-- Agency Controls -->
-          <div class="agency-controls-panel">
+          <div class="agency-controls-panel card">
             <div class="panel-header-label">Queue Operations</div>
 
             <!-- Form: Enqueue custom value -->
             <form onsubmit="event.preventDefault(); window.queueVisualizer.enqueue(document.getElementById('queue-enqueue-input').value); document.getElementById('queue-enqueue-input').value='';">
               <div class="pill-input-wrapper">
                 <input type="number" id="queue-enqueue-input" class="pill-input" placeholder="Enter node value (e.g. 77)">
-                <button type="submit" class="pill-submit-btn">Enqueue ↗</button>
+                <button type="submit" class="pill-submit-btn btn btn-primary">Enqueue</button>
               </div>
             </form>
 
@@ -676,7 +713,7 @@
                   <span class="action-index">01</span>
                   <span>Enqueue Random Node</span>
                 </div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div class="agency-action-item" onclick="window.queueVisualizer.dequeue()">
@@ -684,7 +721,7 @@
                   <span class="action-index">02</span>
                   <span>Dequeue Front Node</span>
                 </div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div class="agency-action-item" onclick="window.queueVisualizer.peekFront()">
@@ -692,7 +729,7 @@
                   <span class="action-index">03</span>
                   <span>Peek Front</span>
                 </div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div class="agency-action-item" onclick="window.queueVisualizer.peekRear()">
@@ -700,7 +737,7 @@
                   <span class="action-index">04</span>
                   <span>Peek Rear</span>
                 </div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div class="agency-action-item" onclick="window.queueVisualizer.clear()">
@@ -708,7 +745,7 @@
                   <span class="action-index">05</span>
                   <span>Clear Queue Track</span>
                 </div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
             </div>
 
@@ -722,7 +759,7 @@
           </div>
 
           <!-- Interactive Stage: Horizontal Track -->
-          <div class="interactive-stage">
+          <div class="interactive-stage card">
             <div class="queue-stage-wrapper">
               <div class="queue-track-container">
                 <div class="queue-track-label-in">
@@ -771,12 +808,12 @@
 
         <div class="canvas-grid-split">
           <!-- Agency Controls -->
-          <div class="agency-controls-panel">
+          <div class="agency-controls-panel card">
             <div class="panel-header-label">Insert Operations</div>
             <form onsubmit="event.preventDefault(); window.linkedListVisualizer.insertHead(document.getElementById('ll-insert-val').value); document.getElementById('ll-insert-val').value='';">
               <div class="pill-input-wrapper">
                 <input type="number" id="ll-insert-val" class="pill-input" placeholder="Node Value (e.g. 50)">
-                <button type="submit" class="pill-submit-btn">Insert Head ↗</button>
+                <button type="submit" class="pill-submit-btn btn btn-primary">Insert Head</button>
               </div>
             </form>
 
@@ -786,13 +823,13 @@
                   <span class="action-index">01</span>
                   <span>Insert at Tail</span>
                 </div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <!-- Insert at specific index -->
               <div style="display:flex; gap:8px; margin: 4px 0;">
                 <input type="number" id="ll-idx-input" class="pill-input" placeholder="Index (e.g. 1)" style="background:#090B10; border:1px solid var(--canvas-border); border-radius:var(--radius-full); padding:6px 14px; width:45%; color:#fff; font-size:12px;">
-                <button type="button" class="pill-submit-btn" style="width:55%; justify-content:center;" onclick="window.linkedListVisualizer.insertAtIndex(document.getElementById('ll-insert-val').value, document.getElementById('ll-idx-input').value); document.getElementById('ll-insert-val').value=''; document.getElementById('ll-idx-input').value='';">
+                <button type="button" class="pill-submit-btn btn btn-primary" style="width:55%; justify-content:center;" onclick="window.linkedListVisualizer.insertAtIndex(document.getElementById('ll-insert-val').value, document.getElementById('ll-idx-input').value); document.getElementById('ll-insert-val').value=''; document.getElementById('ll-idx-input').value='';">
                   Insert @ Idx ↗
                 </button>
               </div>
@@ -803,7 +840,7 @@
                   <span class="action-index">02</span>
                   <span>Delete Head</span>
                 </div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div class="agency-action-item" onclick="window.linkedListVisualizer.deleteTail()">
@@ -811,7 +848,7 @@
                   <span class="action-index">03</span>
                   <span>Delete Tail</span>
                 </div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div class="panel-header-label" style="margin-top:10px;">Inspection &amp; Traversal</div>
@@ -820,21 +857,21 @@
                   <span class="action-index">04</span>
                   <span>Traverse All Nodes</span>
                 </div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <!-- Search form -->
               <form onsubmit="event.preventDefault(); window.linkedListVisualizer.search(document.getElementById('ll-search-val').value);">
                 <div class="pill-input-wrapper" style="margin-top:8px;">
                   <input type="number" id="ll-search-val" class="pill-input" placeholder="Search value (e.g. 28)">
-                  <button type="submit" class="pill-submit-btn">Search ↗</button>
+                  <button type="submit" class="pill-submit-btn btn btn-primary">Search</button>
                 </div>
               </form>
             </div>
           </div>
 
           <!-- Interactive Stage -->
-          <div class="interactive-stage">
+          <div class="interactive-stage card">
             <div class="ll-stage-wrapper">
               <div id="ll-nodes-track" class="ll-nodes-track">
                 <!-- Data cards and dynamic SVG arrows injected here -->
@@ -873,7 +910,7 @@
         </div>
 
         <div class="canvas-grid-split">
-          <div class="agency-controls-panel">
+          <div class="agency-controls-panel card">
             <div class="panel-header-label">Edit Cell (Or Click Any Cell)</div>
             <form onsubmit="event.preventDefault(); window.sparseVisualizer.setCell(document.getElementById('sparse-row-input').value, document.getElementById('sparse-col-input').value, document.getElementById('sparse-val-input').value);">
               <div style="display:flex; gap:6px; margin-bottom:10px;">
@@ -881,24 +918,24 @@
                 <input type="number" id="sparse-col-input" class="pill-input" placeholder="Col" min="0" max="5" style="background:#090B10; border:1px solid var(--canvas-border); border-radius:var(--radius-full); padding:8px 12px; width:33%; font-size:13px;">
                 <input type="number" id="sparse-val-input" class="pill-input" placeholder="Val" style="background:#090B10; border:1px solid var(--canvas-border); border-radius:var(--radius-full); padding:8px 12px; width:34%; font-size:13px;">
               </div>
-              <button type="submit" class="pill-submit-btn" style="width:100%; justify-content:center; margin-bottom:14px;">Set Matrix Cell ↗</button>
+              <button type="submit" class="pill-submit-btn btn btn-primary" style="width:100%; justify-content:center; margin-bottom:14px;">Set Matrix Cell</button>
             </form>
 
             <div class="agency-action-list">
               <div class="agency-action-item" onclick="window.sparseVisualizer.fastTranspose()">
                 <div class="agency-action-left"><span class="action-index">01</span><span>Fast Transpose (Triplet)</span></div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
               <div class="agency-action-item" onclick="window.sparseVisualizer.clear()">
                 <div class="agency-action-left"><span class="action-index">02</span><span>Zero Out Matrix</span></div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
             </div>
 
             <form onsubmit="event.preventDefault(); window.sparseVisualizer.search(document.getElementById('sparse-search-val').value);" style="margin-top:14px;">
               <div class="pill-input-wrapper">
                 <input type="number" id="sparse-search-val" class="pill-input" placeholder="Search triplet value (e.g. 25)">
-                <button type="submit" class="pill-submit-btn">Search ↗</button>
+                <button type="submit" class="pill-submit-btn btn btn-primary">Search</button>
               </div>
             </form>
 
@@ -911,7 +948,7 @@
             </div>
           </div>
 
-          <div class="interactive-stage">
+          <div class="interactive-stage card">
             <div class="sparse-stage-split">
               <div class="sparse-grid-wrapper">
                 <div class="panel-header-label" style="margin-bottom:0;">2D Matrix Grid (Click cell to edit)</div>
@@ -955,24 +992,24 @@
         </div>
 
         <div class="canvas-grid-split">
-          <div class="agency-controls-panel">
+          <div class="agency-controls-panel card">
             <div class="panel-header-label">Insert Operations</div>
             <form onsubmit="event.preventDefault(); window.csllVisualizer.insertHead(document.getElementById('csll-insert-val').value); document.getElementById('csll-insert-val').value='';">
               <div class="pill-input-wrapper">
                 <input type="number" id="csll-insert-val" class="pill-input" placeholder="Node Value (e.g. 55)">
-                <button type="submit" class="pill-submit-btn">Insert Head ↗</button>
+                <button type="submit" class="pill-submit-btn btn btn-primary">Insert Head</button>
               </div>
             </form>
 
             <div class="agency-action-list">
               <div class="agency-action-item" onclick="window.csllVisualizer.insertTail(document.getElementById('csll-insert-val').value); document.getElementById('csll-insert-val').value='';">
                 <div class="agency-action-left"><span class="action-index">01</span><span>Insert at Tail (Loop to Head)</span></div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div style="display:flex; gap:8px; margin:4px 0;">
                 <input type="number" id="csll-idx-input" class="pill-input" placeholder="Index" style="background:#090B10; border:1px solid var(--canvas-border); border-radius:var(--radius-full); padding:6px 14px; width:45%; color:#fff; font-size:12px;">
-                <button type="button" class="pill-submit-btn" style="width:55%; justify-content:center;" onclick="window.csllVisualizer.insertAtIndex(document.getElementById('csll-insert-val').value, document.getElementById('csll-idx-input').value); document.getElementById('csll-insert-val').value=''; document.getElementById('csll-idx-input').value='';">
+                <button type="button" class="pill-submit-btn btn btn-primary" style="width:55%; justify-content:center;" onclick="window.csllVisualizer.insertAtIndex(document.getElementById('csll-insert-val').value, document.getElementById('csll-idx-input').value); document.getElementById('csll-insert-val').value=''; document.getElementById('csll-idx-input').value='';">
                   Insert @ Idx ↗
                 </button>
               </div>
@@ -980,17 +1017,17 @@
               <div class="panel-header-label" style="margin-top:10px;">Delete Operations</div>
               <div class="agency-action-item" onclick="window.csllVisualizer.deleteHead()">
                 <div class="agency-action-left"><span class="action-index">02</span><span>Delete Head</span></div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
               <div class="agency-action-item" onclick="window.csllVisualizer.deleteTail()">
                 <div class="agency-action-left"><span class="action-index">03</span><span>Delete Tail</span></div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div class="panel-header-label" style="margin-top:10px;">Circular Cycle &amp; Search</div>
               <div class="agency-action-item" onclick="window.csllVisualizer.traverseCircular()">
                 <div class="agency-action-left"><span class="action-index">04</span><span>Traverse Full Cycle (↺)</span></div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
               <div class="agency-action-item" onclick="window.csllVisualizer.reset()">
                 <div class="agency-action-left"><span class="action-index">05</span><span>Reset Default CSLL</span></div>
@@ -1000,13 +1037,13 @@
               <form onsubmit="event.preventDefault(); window.csllVisualizer.search(document.getElementById('csll-search-val').value);">
                 <div class="pill-input-wrapper" style="margin-top:8px;">
                   <input type="number" id="csll-search-val" class="pill-input" placeholder="Search value (e.g. 20)">
-                  <button type="submit" class="pill-submit-btn">Search ↗</button>
+                  <button type="submit" class="pill-submit-btn btn btn-primary">Search</button>
                 </div>
               </form>
             </div>
           </div>
 
-          <div class="interactive-stage">
+          <div class="interactive-stage card">
             <div class="csll-stage-wrapper">
               <div class="csll-track-box">
                 <div id="csll-nodes-track" class="ll-nodes-track"></div>
@@ -1040,7 +1077,7 @@
         </div>
 
         <div class="canvas-grid-split">
-          <div class="agency-controls-panel">
+          <div class="agency-controls-panel card">
             <div class="panel-header-label">Traversal Algorithm</div>
             <div class="segmented-pill-group">
               <button class="seg-pill-btn active" data-graph-algo="BFS" onclick="window.graphVisualizer.setAlgorithm('BFS')">BFS (Queue)</button>
@@ -1078,8 +1115,8 @@
                 <select id="graph-edge-v" class="pill-input" style="background:#090B10; border:1px solid var(--canvas-border); border-radius:var(--radius-full); padding:6px 10px; width:50%; color:#fff; font-size:12px;"></select>
               </div>
               <div style="display:flex; gap:6px; margin-bottom:10px;">
-                <button type="button" class="pill-submit-btn" style="flex:1; justify-content:center;" onclick="window.graphVisualizer.toggleEdge(true)">+ Add Edge</button>
-                <button type="button" class="pill-submit-btn" style="flex:1; justify-content:center; background:#23273A;" onclick="window.graphVisualizer.toggleEdge(false)">- Remove</button>
+                <button type="button" class="pill-submit-btn btn btn-primary" style="flex:1; justify-content:center;" onclick="window.graphVisualizer.toggleEdge(true)">+ Add Edge</button>
+                <button type="button" class="pill-submit-btn btn btn-primary" style="flex:1; justify-content:center; background:#23273A;" onclick="window.graphVisualizer.toggleEdge(false)">- Remove</button>
               </div>
               <div class="presets-row">
                 <span class="preset-chip" onclick="window.graphVisualizer.loadPreset(1)">7-Node Tree-Graph</span>
@@ -1088,7 +1125,7 @@
             </div>
           </div>
 
-          <div class="interactive-stage">
+          <div class="interactive-stage card">
             <div class="graph-stage-wrapper">
               <svg id="graph-svg-canvas" class="graph-svg" viewBox="0 0 680 280"></svg>
               <div class="graph-hud-strip">
@@ -1130,23 +1167,23 @@
         </div>
 
         <div class="canvas-grid-split">
-          <div class="agency-controls-panel">
+          <div class="agency-controls-panel card">
             <div class="panel-header-label">Level-Order Insert / Delete</div>
             <form onsubmit="event.preventDefault(); window.btVisualizer.insert(document.getElementById('bt-val-input').value); document.getElementById('bt-val-input').value='';">
               <div class="pill-input-wrapper">
                 <input type="number" id="bt-val-input" class="pill-input" placeholder="Node value (e.g. 80)">
-                <button type="submit" class="pill-submit-btn">Insert ↗</button>
+                <button type="submit" class="pill-submit-btn btn btn-primary">Insert</button>
               </div>
             </form>
 
             <div class="agency-action-list">
               <div class="agency-action-item" onclick="window.btVisualizer.insert()">
                 <div class="agency-action-left"><span class="action-index">01</span><span>Insert Random Node</span></div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
               <div class="agency-action-item" onclick="window.btVisualizer.deleteNode(document.getElementById('bt-val-input').value); document.getElementById('bt-val-input').value='';">
                 <div class="agency-action-left"><span class="action-index">02</span><span>Delete Entered Value</span></div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div class="panel-header-label" style="margin-top:10px;">Animated Tree Traversals</div>
@@ -1168,7 +1205,7 @@
             </div>
           </div>
 
-          <div class="interactive-stage">
+          <div class="interactive-stage card">
             <div class="tree-stage-wrapper">
               <svg id="bt-svg-canvas" class="tree-svg" viewBox="0 0 760 360"></svg>
               <div id="bt-output-strip" class="tree-output-strip">
@@ -1203,27 +1240,27 @@
         </div>
 
         <div class="canvas-grid-split">
-          <div class="agency-controls-panel">
+          <div class="agency-controls-panel card">
             <div class="panel-header-label">BST Insert / Search / Delete</div>
             <form onsubmit="event.preventDefault(); window.bstVisualizer.insert(document.getElementById('bst-val-input').value); document.getElementById('bst-val-input').value='';">
               <div class="pill-input-wrapper">
                 <input type="number" id="bst-val-input" class="pill-input" placeholder="Key value (e.g. 45)">
-                <button type="submit" class="pill-submit-btn">Insert ↗</button>
+                <button type="submit" class="pill-submit-btn btn btn-primary">Insert</button>
               </div>
             </form>
 
             <div class="agency-action-list">
               <div class="agency-action-item" onclick="window.bstVisualizer.search(document.getElementById('bst-val-input').value)">
                 <div class="agency-action-left"><span class="action-index">01</span><span>Search Entered Key</span></div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
               <div class="agency-action-item" onclick="window.bstVisualizer.deleteNode(document.getElementById('bst-val-input').value); document.getElementById('bst-val-input').value='';">
                 <div class="agency-action-left"><span class="action-index">02</span><span>Delete Entered Key (3 Cases)</span></div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
               <div class="agency-action-item" onclick="window.bstVisualizer.findMinMax()">
                 <div class="agency-action-left"><span class="action-index">03</span><span>Highlight Min &amp; Max</span></div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div class="panel-header-label" style="margin-top:10px;">Traversals (Inorder = Sorted)</div>
@@ -1244,7 +1281,7 @@
             </div>
           </div>
 
-          <div class="interactive-stage">
+          <div class="interactive-stage card">
             <div class="tree-stage-wrapper">
               <svg id="bst-svg-canvas" class="tree-svg" viewBox="0 0 760 360"></svg>
               <div id="bst-output-strip" class="tree-output-strip">
@@ -1280,23 +1317,23 @@
         </div>
 
         <div class="canvas-grid-split">
-          <div class="agency-controls-panel">
+          <div class="agency-controls-panel card">
             <div class="panel-header-label">AVL Insert / Delete / Search</div>
             <form onsubmit="event.preventDefault(); window.avlVisualizer.insert(document.getElementById('avl-val-input').value); document.getElementById('avl-val-input').value='';">
               <div class="pill-input-wrapper">
                 <input type="number" id="avl-val-input" class="pill-input" placeholder="Key value (e.g. 5)">
-                <button type="submit" class="pill-submit-btn">Insert ↗</button>
+                <button type="submit" class="pill-submit-btn btn btn-primary">Insert</button>
               </div>
             </form>
 
             <div class="agency-action-list">
               <div class="agency-action-item" onclick="window.avlVisualizer.search(document.getElementById('avl-val-input').value)">
                 <div class="agency-action-left"><span class="action-index">01</span><span>Search Entered Key</span></div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
               <div class="agency-action-item" onclick="window.avlVisualizer.deleteNode(document.getElementById('avl-val-input').value); document.getElementById('avl-val-input').value='';">
                 <div class="agency-action-left"><span class="action-index">02</span><span>Delete &amp; Rebalance</span></div>
-                <div class="action-circle-arrow">↗</div>
+                <span class="action-circle-arrow" aria-hidden="true">→</span>
               </div>
 
               <div class="panel-header-label" style="margin-top:10px;">Rotation Demos</div>
@@ -1324,7 +1361,7 @@
             </div>
           </div>
 
-          <div class="interactive-stage">
+          <div class="interactive-stage card">
             <div class="tree-stage-wrapper">
               <svg id="avl-svg-canvas" class="tree-svg" viewBox="0 0 760 360"></svg>
               <div id="avl-output-strip" class="tree-output-strip">
@@ -1458,6 +1495,29 @@
   <script src="js/graph_visualizer.js"></script>
   <script src="js/tree_visualizer.js"></script>
   <script src="js/app.js"></script>
+<script>
+  // Keep the lesson heading in sync with keyboard, tab and programmatic changes.
+  (() => {
+    const dock = document.getElementById('syllabus-dock');
+    function updateHeading() {
+      const selected = dock.querySelector('button.active');
+      if (!selected) return;
+      document.getElementById('lesson-number').textContent = 'Module ' + selected.querySelector('.syl-num').textContent + ' / 10';
+      document.getElementById('lesson-title').textContent = selected.querySelector('span').textContent;
+      document.getElementById('lesson-hint').textContent = selected.dataset.hint;
+      dock.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
+    }
+    new MutationObserver(updateHeading).observe(dock, {subtree:true,attributes:true,attributeFilter:['class']});
+    updateHeading();
+    document.querySelectorAll('.agency-action-item[onclick],.preset-chip[onclick]').forEach(control => {
+      control.tabIndex = 0;
+      control.setAttribute('role','button');
+      control.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); control.click(); }
+      });
+    });
+    document.querySelectorAll('.narration-content').forEach(el => el.setAttribute('aria-live','polite'));
+  })();
+  </script>
 </body>
 </html>
-
